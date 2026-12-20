@@ -1,6 +1,6 @@
 (function () {
   var MODS = [
-    'NM','HD','HR','DT','NC','HT','FL','EZ','NF','SD','PF','RX','AP','V2','DA','CS',
+    'HD','HR','DT','NC','HT','FL','EZ','NF','SD','PF','RX','AP','V2','DA','CS',
     'WU','WD','AT','RE','PR','TC','MR','RD','AD','FR','MU','SY','RV6'
   ];
 

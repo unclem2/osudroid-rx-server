@@ -26,7 +26,7 @@
             </button>
           </div>
         </div>
-        <div id="beatmap-mods" class="mod-selector" data-selected=""></div>
+        <div id="beatmap-mods" class="mod-selector" data-selected="RX"></div>
       </div>
 
       <div class="rounded-2xl overflow-hidden" style="background:#1e2535;border:1px solid rgba(93,142,240,0.2)">
@@ -70,6 +70,10 @@
 <script>
 const BEATMAP_ID = {{ beatmap.id }};
 const BEATMAP_MD5 = {{ beatmap.md5|tojson }};
+
+// mods as they were when the selector initialized (RX is pre-checked); the
+// leaderboard filter only applies when the selection differs from that
+var initialMods = '';
 
 function number(value, digits) {
   return Number(value || 0).toFixed(digits);
@@ -135,6 +139,7 @@ async function updateLeaderboard() {
   var count = document.getElementById('leaderboard-count');
   list.innerHTML = '<div class="py-10 text-center text-sm" style="color:rgba(221,226,236,0.4)">Loading leaderboard...</div>';
   var mods = collectModAcronyms();
+  if (mods.join(',') === initialMods) mods = [];
   var modEntries = collectMods();
   var url = '/api/beatmap_leaderboard?bid=' + BEATMAP_ID;
   if (mods.length) {
@@ -207,7 +212,11 @@ async function calculateBeatmap() {
 
 document.getElementById('calculate-beatmap').addEventListener('click', calculateBeatmap);
 document.getElementById('update-leaderboard').addEventListener('click', updateLeaderboard);
-calculateBeatmap();
-updateLeaderboard();
+// run after the mod selector initialized so RX is actually sent
+document.addEventListener('DOMContentLoaded', function () {
+  initialMods = collectModAcronyms().join(',');
+  calculateBeatmap();
+  updateLeaderboard();
+});
 </script>
 {% endblock %}
