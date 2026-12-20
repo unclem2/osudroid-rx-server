@@ -76,7 +76,7 @@
       if (input.value === 'DA') {
         ['ar','cs','od','hp'].forEach(function (key) {
           var value = numberValue(setting(container, 'da-' + key));
-          if (value !== null) settings[key] = { original: value, adjusted: value };
+          if (value !== null) settings[key] = value;
         });
       }
       if (input.value === 'CS') {
