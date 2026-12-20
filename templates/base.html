@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script>
+    {% include "mod-selector.js" %}
+  </script>
   <style>
     /* Re-anchor font scale after Tailwind Preflight resets it */
     html { font-size: 16px; }
@@ -95,8 +98,24 @@
       <a href="/" class="nav-link px-3 py-2" style="font-size:0.875rem;color:#dde2ec">
         <i class="fas fa-home mr-1.5 opacity-70"></i>Home
       </a>
-      <a href="/user/leaderboard" class="nav-link px-3 py-2" style="font-size:0.875rem;color:#dde2ec">
-        <i class="fas fa-trophy mr-1.5 opacity-70"></i>Leaderboard
+      <div class="dd-wrap">
+        <button class="nav-link px-3 py-2 flex items-center gap-1" style="font-size:0.875rem;color:#dde2ec;background:none;border:none;cursor:default">
+          <i class="fas fa-trophy mr-1.5 opacity-70"></i>Leaderboard
+          <i class="fas fa-chevron-down ml-1 opacity-40" style="font-size:9px"></i>
+        </button>
+        <div class="dd-panel">
+          <div class="dd-inner">
+            <a href="/user/leaderboard" class="dd-item">
+              <i class="fas fa-users opacity-50" style="width:14px;text-align:center"></i>Player Leaderboard
+            </a>
+            <a href="/user/score_leaderboard" class="dd-item">
+              <i class="fas fa-chart-bar opacity-50" style="width:14px;text-align:center"></i>Score Leaderboard
+            </a>
+          </div>
+        </div>
+      </div>
+      <a href="/user/calculator" class="nav-link px-3 py-2" style="font-size:0.875rem;color:#dde2ec">
+        <i class="fas fa-calculator mr-1.5 opacity-70"></i>Calculator
       </a>
 
       {% if logged_in %}
@@ -107,24 +126,24 @@
         </button>
         <div class="dd-panel">
           <div class="dd-inner">
-            <a href="/user/profile.php" class="dd-item">
+            <a href="/user/profile" class="dd-item">
               <i class="fas fa-user opacity-50" style="width:14px;text-align:center"></i>My Profile
             </a>
             <a href="/user/account/settings" class="dd-item">
               <i class="fas fa-cog opacity-50" style="width:14px;text-align:center"></i>Settings
             </a>
             <div class="dd-sep"></div>
-            <a href="/user/logout.php" class="dd-item danger">
+            <a href="/user/logout" class="dd-item danger">
               <i class="fas fa-sign-out-alt" style="width:14px;text-align:center"></i>Logout
             </a>
           </div>
         </div>
       </div>
       {% else %}
-      <a href="/user/web_login.php" class="nav-link px-3 py-2" style="font-size:0.875rem;color:#dde2ec">
+      <a href="/user/login" class="nav-link px-3 py-2" style="font-size:0.875rem;color:#dde2ec">
         <i class="fas fa-sign-in-alt mr-1.5 opacity-70"></i>Login
       </a>
-      <a href="/api/register.php" class="ml-1 px-3 py-1.5 rounded-lg font-medium hover:opacity-90 transition-opacity" style="font-size:0.875rem;background:#5b8ef0;color:#fff">
+      <a href="/user/register" class="ml-1 px-3 py-1.5 rounded-lg font-medium hover:opacity-90 transition-opacity" style="font-size:0.875rem;background:#5b8ef0;color:#fff">
         <i class="fas fa-user-plus mr-1.5"></i>Register
       </a>
       {% endif %}
@@ -141,37 +160,61 @@
     <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
       <i class="fas fa-home opacity-60" style="width:16px;text-align:center"></i>Home
     </a>
+    <div class="px-3 py-2 text-xs uppercase tracking-wide" style="color:rgba(221,226,236,0.35)">Leaderboard</div>
     <a href="/user/leaderboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
-      <i class="fas fa-trophy opacity-60" style="width:16px;text-align:center"></i>Leaderboard
+      <i class="fas fa-users opacity-60" style="width:16px;text-align:center"></i>Player Leaderboard
+    </a>
+    <a href="/user/score_leaderboard" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
+      <i class="fas fa-chart-bar opacity-60" style="width:16px;text-align:center"></i>Score Leaderboard
+    </a>
+    <a href="/user/calculator" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
+      <i class="fas fa-calculator opacity-60" style="width:16px;text-align:center"></i>Calculator
     </a>
 
     {% if logged_in %}
-    <a href="/user/profile.php" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
+    <a href="/user/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
       <i class="fas fa-user opacity-60" style="width:16px;text-align:center"></i>My Profile
     </a>
     <a href="/user/account/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
       <i class="fas fa-cog opacity-60" style="width:16px;text-align:center"></i>Settings
     </a>
-    <a href="/user/logout.php" class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="font-size:0.875rem;color:#f87171">
+    <a href="/user/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="font-size:0.875rem;color:#f87171">
       <i class="fas fa-sign-out-alt" style="width:16px;text-align:center"></i>Logout
     </a>
     {% else %}
-    <a href="/user/web_login.php" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
+    <a href="/user/login" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors" style="font-size:0.875rem;color:#dde2ec">
       <i class="fas fa-sign-in-alt opacity-60" style="width:16px;text-align:center"></i>Login
     </a>
-    <a href="/api/register.php" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium" style="font-size:0.875rem;background:#5b8ef0;color:#fff">
+    <a href="/user/register" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium" style="font-size:0.875rem;background:#5b8ef0;color:#fff">
       <i class="fas fa-user-plus" style="width:16px;text-align:center"></i>Register
     </a>
     {% endif %}
   </div>
 </nav>
 
+<div id="recalc-banner" class="hidden" style="background:linear-gradient(90deg,rgba(251,191,36,0.12),rgba(251,146,60,0.12));border-bottom:1px solid rgba(251,191,36,0.2)">
+  <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-center gap-2 text-sm" style="color:#fbbf24">
+    <i class="fas fa-sync-alt animate-spin" style="font-size:0.75rem"></i>
+    <span id="recalc-text">Recalculating scores...</span>
+  </div>
+</div>
+
+<script>
+  fetch('/api/get_recalc_state').then(function(r){return r.json()}).then(function(res){
+    if(res.status==='success' && res.data.outdated_scores > 0){
+      var b=document.getElementById('recalc-banner');
+      document.getElementById('recalc-text').textContent='Recalculating '+res.data.outdated_scores+' outdated scores...';
+      b.classList.remove('hidden');
+    }
+  }).catch(function(){});
+</script>
+
 <main class="flex-1">
   {% block content %}{% endblock %}
 </main>
 
 <footer class="py-5 text-center" style="font-size:0.75rem;color:rgba(221,226,236,0.3);border-top:1px solid rgba(93,142,240,0.1)">
-  od!rx by unclem2
+  od!rx by unclem and operagx0535
 </footer>
 
 <script>

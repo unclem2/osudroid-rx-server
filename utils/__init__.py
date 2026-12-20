@@ -3,11 +3,13 @@ import os
 import hashlib
 import discord_webhook
 import uuid
-from objects import glob
+
+logger = logging.getLogger(__name__)
+
 
 
 def make_safe(n: str):
-    return n.lower().replace(" ", "_")
+    return n.lower().replace(" ", "")
 
 
 def make_md5(n: str):
@@ -19,14 +21,14 @@ def make_uuid(username: str = ""):
 
 
 def check_folder():
-    required_folders = ["replays", "beatmaps"]
+    required_folders = ["replays", "beatmaps", "avatars", "banners"]
 
     if not os.path.isdir("data"):
         os.mkdir("data")
 
     for folder in required_folders:
-        if not os.path.isdir(f"/srv/odrx_storage/{folder}"):
-            os.mkdir(f"/srv/odrx_storage/{folder}")
+        if not os.path.isdir(f"/srv/odrx_storage/dev/{folder}"):
+            os.mkdir(f"/srv/odrx_storage/dev/{folder}")
 
 
 def check_md5(n: str, md5: str):
@@ -39,28 +41,28 @@ async def send_webhook(
     webhook = discord_webhook.AsyncDiscordWebhook(url=url)
     if isEmbed is not False:
         embed = discord_webhook.DiscordEmbed(title=title, description=content)
-        embed.set_url(title_url) if title_url != None else ""
-        embed.set_thumbnail(thumbnail) if thumbnail != None else ""
-        embed.set_footer(footer) if footer != None else ""
+        embed.set_url(title_url) if title_url is not None else ""
+        embed.set_thumbnail(thumbnail) if thumbnail is not None else ""
+        embed.set_footer(footer) if footer is not None else ""
         webhook.add_embed(embed)
         try:
             await webhook.execute()
         except Exception:
-            return print("Error while sending webhook")
-        return print("Embed Webhook sent successfully")
+            return logger.error("Error while sending webhook")
+        return logger.info("Embed Webhook sent successfully")
     webhook.set_content(content)
     try:
         await webhook.execute()
-        print("Webhook sent successfully ")
+        logger.info("Webhook sent successfully ")
     except Exception:
-        return print("Error while sending webhook")
+        return logger.error("Error while sending webhook")
 
 
-async def get_countries():
-    countries = await glob.db.fetchall(
-        "SELECT DISTINCT country FROM users WHERE country IS NOT NULL ORDER BY country"
-    )
-    return [row["country"] for row in countries] if countries else []
+# async def get_countries():
+#     countries = await glob.db.fetchall(
+#         "SELECT DISTINCT country FROM users WHERE country IS NOT NULL ORDER BY country"
+#     )
+#     return [row["country"] for row in countries] if countries else []
 
 
 def is_convertable(value, type):

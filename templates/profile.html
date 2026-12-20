@@ -38,11 +38,28 @@
           {% endif %}
         </div>
         <div class="flex items-center gap-3 text-sm" style="color:rgba(221,226,236,0.55)">
-          <span><i class="fas fa-hashtag mr-1"></i>{{ "-" if player_stats.pp_rank == 0 else player_stats.pp_rank }} / {{ "-" if player_stats.country_pp_rank == 0 else player_stats.country_pp_rank }}</span>
+          <span><i class="fas fa-hashtag mr-1"></i>{{ "-" if player.pp_rank == 0 else player.pp_rank }} / {{ "-" if player.pp_country_rank == 0 else player.pp_country_rank }}</span>
           <span>Lv. {{ level }}</span>
-          {% if player.online %}
+          {% if player.online_state.player_state == 1 %}
           <span class="flex items-center gap-1" style="color:#4ade80">
-            <i class="fas fa-circle text-xs animate-pulse"></i>Playing
+            <i class="fas fa-circle text-xs animate-pulse"></i>
+            {% if current_beatmap %}
+            Playing <a href="{{ current_beatmap.map_link }}" target="_blank" class="underline hover:opacity-80" style="color:#4ade80">{{ current_beatmap.artist }} - {{ current_beatmap.title }}</a>
+            {% else %}
+            Playing
+            {% endif %}
+          </span>
+          {% elif player.online_state.player_state == 2 %}
+          <span class="flex items-center gap-1" style="color:#fbbf24">
+            <i class="fas fa-pause-circle text-xs"></i>Paused
+          </span>
+          {% elif player.online_state.player_state == 3 %}
+          <span class="flex items-center gap-1" style="color:#94a3b8">
+            <i class="fas fa-moon text-xs"></i>Idle
+          </span>
+          {% elif player.online_state.last_online %}
+          <span class="flex items-center gap-1" style="color:rgba(221,226,236,0.35)">
+            <i class="fas fa-circle text-xs"></i>Last seen <span id="last-online"></span>
           </span>
           {% endif %}
         </div>
@@ -53,19 +70,53 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-6 pb-6 mt-5">
       <div class="rounded-xl p-3 text-center" style="background:#161c27">
         <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.45)">Performance</div>
-        <div class="text-xl font-bold" style="color:#5b8ef0">{{ player_stats.pp | int }}pp</div>
+        <div class="text-xl font-bold" style="color:#5b8ef0">{{ "%.2f"|format(player_stats.pp) }}pp</div>
       </div>
       <div class="rounded-xl p-3 text-center" style="background:#161c27">
         <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.45)">Accuracy</div>
-        <div class="text-xl font-bold" style="color:#a78bfa">{{ player_stats.acc }}</div>
+        <div class="text-xl font-bold" style="color:#a78bfa">{{ player_stats.accuracy | round(2) }}%</div>
       </div>
       <div class="rounded-xl p-3 text-center" style="background:#161c27">
         <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.45)">Play Count</div>
-        <div class="text-xl font-bold">{{ player_stats.plays }}</div>
+        <div class="text-xl font-bold">{{ player_stats.playcount }}</div>
       </div>
       <div class="rounded-xl p-3 text-center" style="background:#161c27">
         <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.45)">Ranked Score</div>
-        <div class="text-lg font-bold" style="color:#34d399">{{ "{:,}".format(player_stats.rscore) }}</div>
+        <div class="text-lg font-bold" style="color:#34d399">{{ "{:,}".format(player_stats.ranked_score) }}</div>
+      </div>
+    </div>
+
+    <!-- Detailed stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 px-6 pb-6">
+      <div class="rounded-xl p-4" style="background:#161c27">
+        <div class="text-xs uppercase tracking-wide mb-3" style="color:rgba(221,226,236,0.45)">Hit counts</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div>
+            <div class="text-xs" style="color:#60a5fa">300</div>
+            <div class="font-bold">{{ player_stats.h300 }}</div>
+            <div class="text-xs" style="color:rgba(221,226,236,0.4)">Geki {{ player_stats.hgeki }}</div>
+          </div>
+          <div>
+            <div class="text-xs" style="color:#4ade80">100</div>
+            <div class="font-bold">{{ player_stats.h100 }}</div>
+            <div class="text-xs" style="color:rgba(221,226,236,0.4)">Katsu {{ player_stats.hkatsu }}</div>
+          </div>
+          <div><div class="text-xs" style="color:#fbbf24">50</div><div class="font-bold">{{ player_stats.h50 }}</div></div>
+          <div><div class="text-xs" style="color:#f87171">Miss</div><div class="font-bold">{{ player_stats.hmiss }}</div></div>
+        </div>
+      </div>
+      <div class="rounded-xl p-4" style="background:#161c27">
+        <div class="text-xs uppercase tracking-wide mb-3" style="color:rgba(221,226,236,0.45)">Map ranks</div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div><div class="text-xs" style="color:#cbd5e1">XH</div><div class="font-bold">{{ player_stats.rank_xh }}</div></div>
+          <div><div class="text-xs" style="color:#fbbf24">X</div><div class="font-bold">{{ player_stats.rank_x }}</div></div>
+          <div><div class="text-xs" style="color:#cbd5e1">SH</div><div class="font-bold">{{ player_stats.rank_sh }}</div></div>
+          <div><div class="text-xs" style="color:#fbbf24">S</div><div class="font-bold">{{ player_stats.rank_s }}</div></div>
+          <div><div class="text-xs" style="color:#4ade80">A</div><div class="font-bold">{{ player_stats.rank_a }}</div></div>
+          <div><div class="text-xs" style="color:#60a5fa">B</div><div class="font-bold">{{ player_stats.rank_b }}</div></div>
+          <div><div class="text-xs" style="color:#fb923c">C</div><div class="font-bold">{{ player_stats.rank_c }}</div></div>
+          <div><div class="text-xs" style="color:#f87171">D</div><div class="font-bold">{{ player_stats.rank_d }}</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -75,144 +126,373 @@
     <div class="flex items-center gap-3 mb-3">
       <div class="w-1 h-6 rounded-full" style="background:#5b8ef0"></div>
       <h2 class="text-lg font-bold">Top Scores</h2>
-      <span class="text-sm" style="color:rgba(221,226,236,0.4)">{{ top_scores | length }}</span>
+      <span class="text-sm" style="color:rgba(221,226,236,0.4)" id="top-scores-count"></span>
     </div>
-
-    {% if top_scores %}
-    <div class="space-y-2">
-      {% for score in top_scores %}
-      <div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors hover:bg-white/5 group cursor-pointer"
-           style="background:linear-gradient(rgba(30, 37, 53, 0.85), rgba(30, 37, 53, 0.85)), url('{{ score.map_cover }}');background-size:cover;background-position:center;border:1px solid rgba(93,142,240,0.1)"
-           onclick="window.location.href='{{ score.map_link }}'">
-
-        <!-- Rank number -->
-        <div class="w-7 flex-shrink-0 text-center text-xs font-bold" style="color:rgba(221,226,236,0.3)">
-          #{{ loop.index }}
-        </div>
-
-        <!-- Grade -->
-        <div class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg text-sm font-bold"
-             style="background:rgba(93,142,240,0.1);color:
-             {%- if score.grade in ('SS', 'S') %}#fbbf24
-             {%- elif score.grade in ('XH', 'SH') %}#cbd5e1
-             {%- elif score.grade == 'A' %}#4ade80
-             {%- elif score.grade == 'B' %}#60a5fa
-             {%- elif score.grade == 'C' %}#fb923c
-             {%- else %}#f87171{% endif -%}">
-          {%- if score.grade == 'XH' %}SS{%- elif score.grade == 'SH' %}S{%- else %}{{ score.grade }}{%- endif %}
-        </div>
-
-        <!-- Map name -->
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-medium truncate">{{ score.bmap.full }}</div>
-          <div class="text-xs mt-0.5" style="color:rgba(221,226,236,0.4)">
-            {% if score.mods and score.mods != '' %}{{ score.mods.as_standard_mods }} &bull; {% endif %}{{ score.max_combo }}x &bull; {{ score.hmiss }}x miss
-          </div>
-        </div>
-
-        <!-- PP + Acc -->
-        <div class="flex-shrink-0 text-right">
-          <div class="text-sm font-bold" style="color:#5b8ef0">{{ score.pp.calc_pp | round(2) }}pp</div>
-          <div class="text-xs" style="color:rgba(221,226,236,0.5)">{{ score.acc | round(2) }}%</div>
-        </div>
-
-        <!-- Date -->
-        <div class="hidden sm:block flex-shrink-0 text-xs w-24 text-right" style="color:rgba(221,226,236,0.35)">
-          <span class="score-date" data-ts="{{ score.date }}"></span>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="rounded-xl py-10 text-center" style="background:#1e2535;border:1px solid rgba(93,142,240,0.1)">
-      <i class="fas fa-chart-bar text-3xl mb-3 block" style="color:rgba(93,142,240,0.3)"></i>
-      <p class="text-sm" style="color:rgba(221,226,236,0.4)">No top scores yet</p>
-    </div>
-    {% endif %}
+    <div id="top-scores-container"></div>
   </div>
 
   <!-- Recent Scores -->
-  <div>
+  <div class="mb-6">
     <div class="flex items-center gap-3 mb-3">
       <div class="w-1 h-6 rounded-full" style="background:#818cf8"></div>
       <h2 class="text-lg font-bold">Recent Scores</h2>
-      <span class="text-sm" style="color:rgba(221,226,236,0.4)">{{ recent_scores | length }}</span>
+      <span class="text-sm" style="color:rgba(221,226,236,0.4)" id="recent-scores-count"></span>
     </div>
+    <div id="recent-scores-container"></div>
+  </div>
 
-    {% if recent_scores %}
-    <div class="space-y-2">
-      {% for score in recent_scores %}
-      <div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors hover:bg-white/5 cursor-pointer"
-           style="background:linear-gradient(rgba(30, 37, 53, 0.85), rgba(30, 37, 53, 0.85)), url('{{ score.map_cover }}');background-size:cover;background-position:center;border:1px solid rgba(93,142,240,0.1)"
-           onclick="window.location.href='{{ score.map_link }}'">
-
-        <!-- Grade -->
-        <div class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg text-sm font-bold"
-             style="background:rgba(93,142,240,0.1);color:
-             {%- if score.grade in ('SS', 'S') %}#fbbf24
-             {%- elif score.grade in ('XH', 'SH') %}#cbd5e1
-             {%- elif score.grade == 'A' %}#4ade80
-             {%- elif score.grade == 'B' %}#60a5fa
-             {%- elif score.grade == 'C' %}#fb923c
-             {%- else %}#f87171{% endif -%}">
-          {%- if score.grade == 'XH' %}SS{%- elif score.grade == 'SH' %}S{%- else %}{{ score.grade }}{%- endif %}
-        </div>
-
-        <!-- Map name -->
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-medium truncate">{{ score.bmap.full }}</div>
-          <div class="text-xs mt-0.5" style="color:rgba(221,226,236,0.4)">
-            {% if score.mods and score.mods != '' %}{{ score.mods.as_standard_mods }} &bull; {% endif %}{{ score.max_combo }}x &bull; {{ score.hmiss }}x miss
-          </div>
-        </div>
-
-        <!-- PP + Acc -->
-        <div class="flex-shrink-0 text-right">
-          <div class="text-sm font-bold" style="color:#5b8ef0">{{ score.pp.calc_pp | round(2) }}pp</div>
-          <div class="text-xs" style="color:rgba(221,226,236,0.5)">{{ score.acc | round(2) }}</div>
-        </div>
-
-        <!-- Date -->
-        <div class="hidden sm:block flex-shrink-0 text-xs w-24 text-right" style="color:rgba(221,226,236,0.35)">
-          <span class="score-date" data-ts="{{ score.date }}"></span>
-        </div>
-      </div>
-      {% endfor %}
+  <!-- First Place Scores -->
+  <div class="mb-6">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-1 h-6 rounded-full" style="background:#818cf8"></div>
+      <h2 class="text-lg font-bold">First Place Scores</h2>
+      <span class="text-sm" style="color:rgba(221,226,236,0.4)" id="firstplace-scores-count"></span>
     </div>
-    {% else %}
-    <div class="rounded-xl py-10 text-center" style="background:#1e2535;border:1px solid rgba(93,142,240,0.1)">
-      <i class="fas fa-clock text-3xl mb-3 block" style="color:rgba(93,142,240,0.3)"></i>
-      <p class="text-sm" style="color:rgba(221,226,236,0.4)">No recent scores</p>
-    </div>
-    {% endif %}
+    <div id="firstplace-scores-container"></div>
   </div>
 
 </div>
 
+<div id="score-modal" class="fixed inset-0 z-50 hidden" style="display:none;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px)" onclick="if(event.target===this)closeScoreModal()">
+  <div class="absolute inset-0 flex items-center justify-center p-4" onclick="event.stopPropagation()">
+    <div class="rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto" style="background:#1e2535;border:1px solid rgba(93,142,240,0.25);box-shadow:0 25px 60px rgba(0,0,0,0.6)">
+      <!-- Header -->
+      <div class="relative">
+        <img id="modal-cover" src="" alt="" class="w-full h-36 object-cover rounded-t-2xl" style="display:none">
+        <div id="modal-cover-gradient" class="absolute inset-0 rounded-t-2xl" style="background:linear-gradient(to bottom,transparent 30%,#1e2535);display:none"></div>
+        <button onclick="closeScoreModal()" class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg transition-colors" style="background:rgba(0,0,0,0.5);color:#dde2ec;border:none;cursor:pointer;font-size:1rem">
+          <i class="fas fa-times"></i>
+        </button>
+        <div id="modal-header-text" class="relative z-10 px-5 pt-4 pb-2">
+          <div id="modal-grade" class="inline-flex items-center justify-center w-12 h-12 rounded-xl text-lg font-bold mb-2" style="background:rgba(93,142,240,0.1)"></div>
+          <div id="modal-map" class="text-base font-semibold truncate"></div>
+          <div id="modal-creator" class="text-xs mt-0.5" style="color:rgba(221,226,236,0.4)"></div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="px-5 pb-5 space-y-4">
+        <!-- Main stats -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-xl p-3 text-center" style="background:#161c27">
+            <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.4)">PP</div>
+            <div id="modal-pp" class="text-lg font-bold" style="color:#5b8ef0"></div>
+          </div>
+          <div class="rounded-xl p-3 text-center" style="background:#161c27">
+            <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.4)">Score</div>
+            <div id="modal-score-val" class="text-lg font-bold"></div>
+          </div>
+          <div class="rounded-xl p-3 text-center" style="background:#161c27">
+            <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.4)">Accuracy</div>
+            <div id="modal-acc" class="text-lg font-bold" style="color:#a78bfa"></div>
+          </div>
+        </div>
+
+        <!-- Combo & Mods -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 rounded-xl p-3" style="background:#161c27">
+            <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.4)">Max Combo</div>
+            <div id="modal-combo" class="text-sm font-bold"></div>
+          </div>
+          <div class="flex-1 rounded-xl p-3" style="background:#161c27">
+            <div class="text-xs uppercase tracking-wide mb-1" style="color:rgba(221,226,236,0.4)">Mods</div>
+            <div id="modal-mods" class="text-sm font-bold" style="color:#fbbf24"></div>
+          </div>
+        </div>
+
+        <!-- Hit stats -->
+        <div class="rounded-xl p-3" style="background:#161c27">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:rgba(221,226,236,0.4)">Hit Stats</div>
+          <div class="grid grid-cols-4 gap-2 text-center text-xs">
+            <div><div style="color:rgba(221,226,236,0.4)">300</div><div id="modal-h300" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">100</div><div id="modal-h100" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">50</div><div id="modal-h50" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">Miss</div><div id="modal-hmiss" class="font-bold" style="color:#f87171"></div></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center text-xs mt-2">
+            <div><div style="color:rgba(221,226,236,0.4)">Geki</div><div id="modal-hgeki" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">Katu</div><div id="modal-hkatsu" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">Slider Tick</div><div id="modal-slidertick" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">Slider End</div><div id="modal-sliderend" class="font-bold"></div></div>
+          </div>
+        </div>
+
+        <!-- Map info -->
+        <div class="rounded-xl p-3" style="background:#161c27">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:rgba(221,226,236,0.4)">Beatmap Info</div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div><div style="color:rgba(221,226,236,0.4)">Stars</div><div id="modal-stars" class="font-bold" style="color:#fbbf24"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">BPM</div><div id="modal-bpm" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">Length</div><div id="modal-length" class="font-bold"></div></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center text-xs mt-2">
+            <div><div style="color:rgba(221,226,236,0.4)">CS</div><div id="modal-cs" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">AR</div><div id="modal-ar" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">OD</div><div id="modal-od" class="font-bold"></div></div>
+            <div><div style="color:rgba(221,226,236,0.4)">HP</div><div id="modal-hp" class="font-bold"></div></div>
+          </div>
+        </div>
+
+        <!-- Date & link -->
+        <div class="flex items-center justify-between text-xs" style="color:rgba(221,226,236,0.4)">
+          <span id="modal-date"></span>
+          <span id="modal-score-id" style="color:rgba(221,226,236,0.3)"></span>
+          <a id="modal-map-link" href="#" target="_blank" class="underline transition-colors" style="color:#5b8ef0">View on osu!</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.score-hidden { display: none; }
+.score-menu { display: none; }
+.score-menu.open { display: block; }
+</style>
+
 <script>
-  document.querySelectorAll('.score-date').forEach(function(el) {
-    var ts = el.dataset.ts;
-    if (!ts) return;
+var PLAYER_ID = {{ player.id }};
+var LAST_ONLINE = {{ player.online_state.last_online or 0 }};
 
-    var date = new Date(/^\d+$/.test(ts) ? ts: ts);
-    if (isNaN(date.getTime())) return;
+function gradeColor(grade) {
+  switch(grade) {
+    case 'SS': case 'S': return '#fbbf24';
+    case 'XH': case 'SH': return '#cbd5e1';
+    case 'A': return '#4ade80';
+    case 'B': return '#60a5fa';
+    case 'C': return '#fb923c';
+    default: return '#f87171';
+  }
+}
 
-    var now = Date.now();
-    var diff = Math.floor((now - date) / 1000);
+function displayGrade(grade) {
+  if (grade === 'XH') return 'SS';
+  if (grade === 'SH') return 'S';
+  return grade;
+}
 
-    var label;
-    if (diff < 60)           label = diff + 's ago';
-    else if (diff < 3600)    label = Math.floor(diff / 60) + 'm ago';
-    else if (diff < 86400)   label = Math.floor(diff / 3600) + 'h ago';
-    else if (diff < 2592000) label = Math.floor(diff / 86400) + 'd ago';
-    else {
-      label = date.toLocaleDateString(undefined, {
-        year: 'numeric', month: 'short', day: 'numeric'
-      });
-    }
+function openScoreModal(score) {
+  var b = score.beatmap || {};
+  var cover = b.map_cover || '';
+  var coverImg = document.getElementById('modal-cover');
+  var coverGrad = document.getElementById('modal-cover-gradient');
+  if (cover) {
+    coverImg.src = cover;
+    coverImg.alt = b.full || '';
+    coverImg.style.display = 'block';
+    coverGrad.style.display = 'block';
+  } else {
+    coverImg.style.display = 'none';
+    coverGrad.style.display = 'none';
+  }
 
-    el.textContent = label;
-    el.title = date.toLocaleString();
+  var gradeEl = document.getElementById('modal-grade');
+  gradeEl.textContent = displayGrade(score.grade);
+  gradeEl.style.color = gradeColor(score.grade);
+
+  document.getElementById('modal-map').textContent = b.full || 'Unknown map';
+  document.getElementById('modal-creator').textContent = b.creator ? 'by ' + b.creator : '';
+  document.getElementById('modal-pp').textContent = (Math.round(score.pp * 100) / 100) + 'pp';
+  document.getElementById('modal-score-val').textContent = score.score.toLocaleString();
+  document.getElementById('modal-acc').textContent = (Math.round(score.accuracy * 100) / 100) + '%';
+  document.getElementById('modal-combo').textContent = score.max_combo + 'x';
+  document.getElementById('modal-mods').textContent = modsString(score.standard_mods) || 'None';
+  document.getElementById('modal-h300').textContent = score.h300;
+  document.getElementById('modal-h100').textContent = score.h100;
+  document.getElementById('modal-h50').textContent = score.h50;
+  document.getElementById('modal-hmiss').textContent = score.hmiss;
+  document.getElementById('modal-hgeki').textContent = score.hgeki;
+  document.getElementById('modal-hkatsu').textContent = score.hkatsu;
+  document.getElementById('modal-slidertick').textContent = score.slidertickhits >= 0 ? score.slidertickhits : '-';
+  document.getElementById('modal-sliderend').textContent = score.sliderendhits >= 0 ? score.sliderendhits : '-';
+  document.getElementById('modal-stars').textContent = b.star ? b.star.toFixed(2) : '-';
+  document.getElementById('modal-bpm').textContent = b.bpm || '-';
+  document.getElementById('modal-length').textContent = b.total_length ? formatLength(b.total_length) : '-';
+  document.getElementById('modal-cs').textContent = b.cs ? b.cs.toFixed(1) : '-';
+  document.getElementById('modal-ar').textContent = b.ar ? b.ar.toFixed(1) : '-';
+  document.getElementById('modal-od').textContent = b.od ? b.od.toFixed(1) : '-';
+  document.getElementById('modal-hp').textContent = b.hp ? b.hp.toFixed(1) : '-';
+  document.getElementById('modal-date').textContent = score.date ? new Date(score.date).toLocaleString() : '';
+  document.getElementById('modal-score-id').textContent = score.id ? '#' + score.id : '';
+  document.getElementById('modal-map-link').href = b.map_link || '#';
+
+  document.getElementById('score-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeScoreModal() {
+  document.getElementById('score-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function formatLength(seconds) {
+  var m = Math.floor(seconds / 60);
+  var s = seconds % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function timeAgo(dateStr) {
+  var date = new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
+  var now = Date.now();
+  var diff = Math.floor((now - date) / 1000);
+  var label;
+  if (diff < 60)           label = diff + 's ago';
+  else if (diff < 3600)    label = Math.floor(diff / 60) + 'm ago';
+  else if (diff < 86400)   label = Math.floor(diff / 3600) + 'h ago';
+  else if (diff < 2592000) label = Math.floor(diff / 86400) + 'd ago';
+  else label = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return '<span title="' + date.toLocaleString() + '">' + label + '</span>';
+}
+
+function modsString(mods) {
+  if (!mods || mods === '') return '';
+  if (typeof mods === 'string') return mods;
+  if (mods.as_standard_mods) return mods.as_standard_mods;
+  return '';
+}
+
+function renderScore(score, index, isTop, hidden) {
+  var mods = modsString(score.standard_mods);
+  var modsHtml = mods ? mods + ' &bull; ' : '';
+  var rankHtml = isTop ? '<div class="w-7 flex-shrink-0 text-center text-xs font-bold" style="color:rgba(221,226,236,0.3)">#' + (index + 1) + '</div>' : '';
+  var coverUrl = score.beatmap && score.beatmap.map_cover ? score.beatmap.map_cover : '';
+  var mapFull = score.beatmap && score.beatmap.full ? score.beatmap.full : 'Unknown map';
+  var mapLink = score.beatmap && score.beatmap.id ? '/beatmap?bid=' + score.beatmap.id : '#';
+  var hiddenClass = hidden ? ' score-hidden' : '';
+
+  return '<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors hover:bg-white/5 group cursor-pointer score-item' + hiddenClass + '"' +
+    ' style="background:linear-gradient(rgba(30,37,53,0.85),rgba(30,37,53,0.85)),url(\'' + coverUrl + '\');background-size:cover;background-position:center;border:1px solid rgba(93,142,240,0.1)"' +
+    ' onclick="window.location.href=\'' + mapLink + '\'" >' +
+    rankHtml +
+    '<div class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg text-sm font-bold"' +
+      ' style="background:rgba(93,142,240,0.1);color:' + gradeColor(score.grade) + '">' +
+      displayGrade(score.grade) +
+    '</div>' +
+    '<div class="flex-1 min-w-0">' +
+      '<div class="text-sm font-medium truncate">' + mapFull + '</div>' +
+      '<div class="text-xs mt-0.5" style="color:rgba(221,226,236,0.4)">' +
+        modsHtml + score.max_combo + 'x &bull; ' + score.hmiss + 'x miss' +
+      '</div>' +
+    '</div>' +
+    '<div class="flex-shrink-0 text-right">' +
+      '<div class="text-sm font-bold" style="color:#5b8ef0">' + (Math.round(score.pp * 100) / 100) + 'pp</div>' +
+      '<div class="text-xs" style="color:rgba(221,226,236,0.5)">' + (Math.round(score.accuracy * 100) / 100) + '%</div>' +
+    '</div>' +
+    '<div class="hidden sm:block flex-shrink-0 text-xs w-24 text-right" style="color:rgba(221,226,236,0.35)">' +
+      timeAgo(score.date) +
+    '</div>' +
+    '<div class="relative flex-shrink-0" onclick="event.stopPropagation()">' +
+      '<button type="button" onclick="toggleScoreMenu(this)" class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors" style="background:rgba(221,226,236,0.06);border:none;color:rgba(221,226,236,0.65);cursor:pointer" aria-label="Score actions">' +
+        '<i class="fas fa-ellipsis-v"></i>' +
+      '</button>' +
+      '<div class="score-menu absolute right-0 top-full mt-1 w-44 rounded-xl overflow-hidden shadow-xl" style="background:#1e2535;border:1px solid rgba(93,142,240,0.22);z-index:40">' +
+        '<a href="/api/upload/' + score.id + '.odr" download class="block px-4 py-2.5 text-sm hover:bg-white/5" style="color:#dde2ec">' +
+          '<i class="fas fa-download mr-2 opacity-60"></i>Download replay' +
+        '</a>' +
+        '<a href="/user/score?id=' + score.id + '" class="block px-4 py-2.5 text-sm hover:bg-white/5" style="color:#dde2ec">' +
+          '<i class="fas fa-circle-info mr-2 opacity-60"></i>Score details' +
+        '</a>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function toggleScoreMenu(button) {
+  var menu = button.nextElementSibling;
+  document.querySelectorAll('.score-menu.open').forEach(function(openMenu) {
+    if (openMenu !== menu) openMenu.classList.remove('open');
   });
+  menu.classList.toggle('open');
+}
+
+function renderEmpty(type) {
+  var icon = type === 'top' ? 'fa-chart-bar' : 'fa-clock';
+  var text = type === 'top' ? 'No top scores yet' : (type === 'recent' ? 'No recent scores' : 'No first place scores');
+  return '<div class="rounded-xl py-10 text-center" style="background:#1e2535;border:1px solid rgba(93,142,240,0.1)">' +
+    '<i class="fas ' + icon + ' text-3xl mb-3 block" style="color:rgba(93,142,240,0.3)"></i>' +
+    '<p class="text-sm" style="color:rgba(221,226,236,0.4)">' + text + '</p>' +
+  '</div>';
+}
+
+function renderList(scores, containerId, countId, isTop) {
+  var container = document.getElementById(containerId);
+  var countEl = document.getElementById(countId);
+  countEl.textContent = scores.length;
+
+  if (scores.length === 0) {
+    var type = containerId.includes('top') ? 'top' : (containerId.includes('recent') ? 'recent' : 'first');
+    container.innerHTML = renderEmpty(type);
+    return;
+  }
+
+  var html = '<div class="space-y-2" id="' + containerId + '-list">';
+  for (var i = 0; i < scores.length; i++) {
+    html += renderScore(scores[i], i, isTop, scores.length > 5 && i >= 5);
+  }
+  html += '</div>';
+
+  if (scores.length > 5) {
+    html += '<button onclick="toggleScores(\'' + containerId + '-list\', this)" class="mt-2 w-full py-2 rounded-xl text-sm font-medium transition-colors" style="background:#161c27;color:rgba(221,226,236,0.5);border:1px solid rgba(93,142,240,0.1)">' +
+      'Show all ' + scores.length + ' scores <i class="fas fa-chevron-down ml-1 text-xs"></i></button>';
+  }
+
+  container.innerHTML = html;
+}
+
+function toggleScores(listId, btn) {
+  var list = document.getElementById(listId);
+  var items = list.querySelectorAll('.score-item');
+  var hiddenItems = list.querySelectorAll('.score-hidden');
+
+  if (hiddenItems.length > 0) {
+    hiddenItems.forEach(function(el) { el.classList.remove('score-hidden'); });
+    btn.innerHTML = 'Show less <i class="fas fa-chevron-up ml-1 text-xs"></i>';
+  } else {
+    for (var i = 5; i < items.length; i++) {
+      items[i].classList.add('score-hidden');
+    }
+    btn.innerHTML = 'Show all ' + items.length + ' scores <i class="fas fa-chevron-down ml-1 text-xs"></i>';
+  }
+}
+
+async function loadScores() {
+  try {
+    var results = await Promise.all([
+      fetch('/api/top_scores?id=' + PLAYER_ID + '&limit=100').then(function(r) { return r.json(); }),
+      fetch('/api/get_scores?id=' + PLAYER_ID + '&limit=100').then(function(r) { return r.json(); }),
+      fetch('/api/first_place_scores?id=' + PLAYER_ID + '&limit=-1').then(function(r) { return r.json(); })
+    ]);
+
+    var topData = results[0];
+    var recentData = results[1];
+    var firstData = results[2];
+
+    renderList(topData.status === 'success' ? topData.data : [], 'top-scores-container', 'top-scores-count', true);
+    renderList(recentData.status === 'success' ? recentData.data : [], 'recent-scores-container', 'recent-scores-count', false);
+    renderList(firstData.status === 'success' ? firstData.data : [], 'firstplace-scores-container', 'firstplace-scores-count', false);
+  } catch (e) {
+    console.error('Failed to load scores:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadScores();
+  var el = document.getElementById('last-online');
+  if (el && LAST_ONLINE > 0) {
+    el.innerHTML = timeAgo(new Date(LAST_ONLINE * 1000).toISOString());
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeScoreModal();
+});
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.relative.flex-shrink-0')) {
+    document.querySelectorAll('.score-menu.open').forEach(function(menu) {
+      menu.classList.remove('open');
+    });
+  }
+});
 </script>
 {% endblock %}

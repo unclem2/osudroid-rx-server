@@ -1,16 +1,13 @@
-from quart import Blueprint
-from objects import glob
+from fastapi import APIRouter, Depends
+
 from handlers.response import ApiResponse
-from quart_schema import validate_response
+from objects.dependencies.services import get_player_service
+from objects.services.player import PlayerService
 
-bp = Blueprint("get_online", __name__)
+router = APIRouter()
 
 
-@bp.route("/")
-@validate_response(ApiResponse[int], 200)
-async def get_online():
-    """
-    Get the number of online players.
-    """
-    online_players = [_ for _ in glob.players if _.online]
-    return ApiResponse.ok(len(online_players))
+@router.get("")
+async def get_online(player_service: PlayerService = Depends(get_player_service)):
+    count = await player_service.get_online_players_count()
+    return ApiResponse.ok(count)

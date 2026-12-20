@@ -1,15 +1,19 @@
-from quart import Blueprint, send_file
-import pathlib
+from objects.dependencies.config import get_config
+from config import Config
+from pathlib import Path
 
-bp = Blueprint("user_banner", __name__)
+from fastapi import APIRouter, Depends
+from fastapi.responses import FileResponse
 
-forced_route = "/user/banner/<int:uid>.png"
+router = APIRouter()
+
+forced_route = "/user/banner"
 
 
-@bp.route("/")
-async def banner(uid: int):
-    user_banner = pathlib.Path(f"/srv/odrx_storage/banner/{uid}.png")
+@router.get("/{uid}.png")
+async def banner(uid: int, config: Config = Depends(get_config)):
+    user_banner = Path(f"{config.banners_folder}{uid}.png")
     if not user_banner.exists():
-        user_banner = pathlib.Path("/srv/odrx_storage/banner/default.png")
+        user_banner = Path(f"{config.banners_folder}default.png")
 
-    return await send_file(user_banner, mimetype="image/png")
+    return FileResponse(user_banner, media_type="image/png")

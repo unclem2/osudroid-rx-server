@@ -1,77 +1,31 @@
-from quart import Blueprint, jsonify, request
-from objects import glob
+
+from fastapi import APIRouter, Depends, Query
+
 from handlers.response import ApiResponse
-from quart_schema import validate_querystring, validate_response
-from typing import List, Optional
-from pydantic import BaseModel, model_validator
-from .models.player import PlayerModel
-import json
+from objects.dependencies.services import get_player_service
+from objects.services.player import PlayerService
 
-bp = Blueprint("leaderboard", __name__)
+router = APIRouter()
 
-class RequestModel(BaseModel):
-    type: str = "pp"
-    country: Optional[str] = None
-
-@bp.route("/")
-@validate_querystring(RequestModel)
-@validate_response(ApiResponse[List[PlayerModel]], 200)
-async def leaderboard(query_args: RequestModel) -> ApiResponse[List[PlayerModel]]:
-    """
-    Get user leaderboard(score, pp, country)
-    """
-    query = """
-            SELECT
-            users.id, 
-            users.username, 
-            users.country,
-            json_build_object(
-                'id', stats.id,
-                'pp_rank', stats.pp_rank,
-                'pp', stats.pp,
-                'acc', stats.acc,
-                'tscore', stats.tscore,
-                'rscore', stats.rscore,
-                'plays', stats.plays,
-                'score_rank', stats.score_rank,
-                'country_pp_rank', stats.country_pp_rank,
-                'country_score_rank', stats.country_score_rank
-              ) AS stats
-            FROM users
-            INNER JOIN stats ON users.id = stats.id
-"""
-
-    if query_args.country:
-        query += " WHERE users.country = $1"
-    if query_args.type == "score":
-        query += " ORDER BY stats.rscore DESC"
-    else:
-        query += " ORDER BY stats.pp DESC"
-    if query_args.country:
-        players_stats = await glob.db.fetchall(query, [query_args.country.upper()])
-    else:
-        players_stats = await glob.db.fetchall(query)
-    for player in players_stats:
-        player["stats"] = json.loads(player["stats"])   
-    return ApiResponse.ok(PlayerModel(**player) for player in players_stats)
+ALLOWED_LEADERBOARD_TYPES = {
+    "pp", "score", "playcount", "accuracy", "h300", "h100", "h50", "hmiss",
+    "rank_xh", "rank_x", "rank_sh", "rank_s", "rank_a", "rank_b", "rank_c", "rank_d",
+}
 
 
-# @bp.route("/country/<string:country>/")
-# async def leaderboard_country(country):
-#     args = request.args
-#     players_stats = (
-#         await glob.db.fetchall(
-#             "SELECT stats.id, stats.country_pp_rank, stats.pp, stats.plays, users.username, users.country "
-#             "FROM stats "
-#             "INNER JOIN users ON stats.id = users.id WHERE country = $1 ORDER BY stats.pp DESC",
-#             [country.upper()],
-#         )
-#         if args.get("type") != "score"
-#         else await glob.db.fetchall(
-#             "SELECT stats.id, stats.country_score_rank, stats.rscore, stats.plays, users.username, users.country "
-#             "FROM stats "
-#             "INNER JOIN users ON stats.id = users.id WHERE country = $1 ORDER BY stats.rscore DESC",
-#             [country.upper()],
-#         )
-#     )
-#     return jsonify(players_stats)
+@router.get("")
+async def leaderboard(
+    type: str = Query("pp"),
+    country: str | None = Query(None),
+    limit: int = Query(100),
+    offset: int = Query(0),
+    player_service: PlayerService = Depends(get_player_service),
+):
+    if type not in ALLOWED_LEADERBOARD_TYPES:
+        type = "pp"
+    if limit < 1 or limit > 500:
+        return ApiResponse.bad_request("Limit must be between 1 and 500.")
+    if offset < 0:
+        return ApiResponse.bad_request("Offset must be >= 0.")
+    players = await player_service.get_leaderboard(type, country, limit, offset)
+    return ApiResponse.ok(players)

@@ -1,56 +1,28 @@
-from pydantic_core import PydanticCustomError
-from quart import Blueprint
-from objects import glob
-from objects.player import Player
-import utils
+from fastapi import APIRouter, Depends, Query
+
 from handlers.response import ApiResponse
-from quart_schema import RequestSchemaValidationError, validate_response, validate_querystring
-from typing import List
-from pydantic import BaseModel, model_validator
-from .models.score import ScoreModel
-from objects.score import Score
+from objects.dependencies.services import get_player_service, get_score_service
+from objects.services.player import PlayerService
+from objects.services.score import ScoreService
 
-bp = Blueprint("get_scores", __name__)
+router = APIRouter()
 
-class GetScoresRequest(BaseModel):
-    id: int
-    limit: int = 50
 
-    @model_validator(mode="before")
-    def validate(cls, values):
-        if values.get("id") is None:
-            raise PydanticCustomError(
-                "validation_error",
-                "UID must be provided to retrieve scores."
-            )
-        if int(values.get("limit")) < -1:
-            raise PydanticCustomError(
-                "validation_error",
-                "Limit must be greater than -1."
-            )
+@router.get("")
+async def get_scores(
+    id: int = Query(...),
+    limit: int = Query(50),
+    player_service: PlayerService = Depends(get_player_service),
+    score_service: ScoreService = Depends(get_score_service),
+):
+    if limit == -1:
+        limit = 10000  # Cap at 10k even for "all"
+    if limit < 1 or limit > 10000:
+        return ApiResponse.bad_request("Limit must be between 1 and 10000.")
 
-        return values
+    player = await player_service.from_uid(id)
+    if not player:
+        return ApiResponse.not_found("User not found")
 
-@bp.route("/", methods=["GET"])
-@validate_querystring(GetScoresRequest)
-@validate_response(ApiResponse[List[ScoreModel]], 200)
-@validate_response(ApiResponse[str], 400)
-async def get_scores(query_args: GetScoresRequest) -> ApiResponse[List[ScoreModel]]:
-    """
-    Get recent scores for a specific user.
-    """
-    player: Player = glob.players.get(id=query_args.id)
-    scores: List[Score] = await player.get_scores(limit=query_args.limit)
-    return ApiResponse.ok([ScoreModel(**score.as_json) for score in scores])
-
-@bp.errorhandler(RequestSchemaValidationError)
-async def handle_validation_error(error: RequestSchemaValidationError):
-    """
-    Handle validation errors for request schema.
-    """
-    error_message = error.validation_error.errors()[0]
-    return ApiResponse.custom(
-        status=error_message["type"],
-        data=error_message["msg"],
-        code=400
-    )
+    scores = await score_service.player_scores(id, "all", "date", limit)
+    return ApiResponse.ok(scores)

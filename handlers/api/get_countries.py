@@ -1,18 +1,13 @@
-from quart import Blueprint, jsonify
-import utils
+from fastapi import APIRouter, Depends
+
 from handlers.response import ApiResponse
-from quart_schema import validate_response
-from pydantic import BaseModel
-from typing import List
+from objects.dependencies.services import get_player_service
+from objects.services.player import PlayerService
 
-bp = Blueprint("get_countries", __name__)
+router = APIRouter()
 
 
-@bp.route("/")
-@validate_response(ApiResponse[List[str]], 200)
-async def get_countries():
-    """
-    Get a list of all countries.
-    """
-    countries = await utils.get_countries()
-    return ApiResponse.ok([country for country in countries])
+@router.get("")
+async def get_countries(player_service: PlayerService = Depends(get_player_service)):
+    countries = await player_service.get_countries_list()
+    return ApiResponse.ok(countries)
