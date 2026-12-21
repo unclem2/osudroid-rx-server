@@ -17,7 +17,11 @@ templates = Jinja2Templates(directory="templates")
 
 
 @router.api_route("", methods=["GET", "POST"])
-async def register(request: Request, player_service: PlayerService = Depends(get_player_service), config: Config = Depends(get_config)):
+async def register(
+    request: Request,
+    player_service: PlayerService = Depends(get_player_service),
+    config: Config = Depends(get_config),
+):
     if request.method == "POST":
         form = await request.form()
 
@@ -33,7 +37,8 @@ async def register(request: Request, player_service: PlayerService = Depends(get
 
         if (
             re.fullmatch(
-                r"^[A-Za-z0-9](?:[A-Za-z0-9]|[._](?![._]))+$", str(form["username"]),
+                r"^[A-Za-z0-9](?:[A-Za-z0-9]|[._](?![._]))+$",
+                str(form["username"]),
             )
             is None
         ):
@@ -48,9 +53,15 @@ async def register(request: Request, player_service: PlayerService = Depends(get
         ):
             return Failed("Email is not valid.")
 
-        player = await player_service.new(form["username"], form["password"], form.get("deviceID", ""), form["email"])
+        player = await player_service.new(
+            form["username"], form["password"], form.get("deviceID", ""), form["email"]
+        )
 
-        response = templates.TemplateResponse(request, "success.html", {"success_message": success_str("Account Created.")})
+        response = templates.TemplateResponse(
+            request,
+            "success.html",
+            {"success_message": success_str("Account Created.")},
+        )
         username = form["username"]
         response.set_cookie(
             "login_state",

@@ -12,7 +12,13 @@ from objects.models.processor.output.beatmap import ProcessorBeatmapModel
 
 
 class BeatmapService:
-    def __init__(self, repository: BeatmapRepository, config: Config, processor_client: ProcessorClient, osu_api_client: OssapiAsync) -> None:
+    def __init__(
+        self,
+        repository: BeatmapRepository,
+        config: Config,
+        processor_client: ProcessorClient,
+        osu_api_client: OssapiAsync,
+    ) -> None:
         self.repository = repository
         self.processor_client = processor_client
         self.config = config
@@ -42,7 +48,9 @@ class BeatmapService:
             return map
         return None
 
-    async def change_ranked_status(self, beatmap: BeatmapModel, status: RankedStatus) -> None:
+    async def change_ranked_status(
+        self, beatmap: BeatmapModel, status: RankedStatus
+    ) -> None:
         await self.repository.change_ranked_status(beatmap, status)
 
     async def update_wip_maps(self):
@@ -52,8 +60,8 @@ class BeatmapService:
             await self.change_ranked_status(beatmap, status)
 
     async def get_bancho_ranked_status(self, beatmap: BeatmapModel) -> RankedStatus:
-       map = await self.osu_api_client.beatmap(checksum=beatmap.md5)
-       return RankedStatus(map.status)
+        map = await self.osu_api_client.beatmap(checksum=beatmap.md5)
+        return RankedStatus(map.status)
 
     async def download(self, beatmap: BeatmapModel) -> None:
         async with aiohttp.ClientSession() as session:

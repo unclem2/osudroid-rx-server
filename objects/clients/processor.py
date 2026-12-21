@@ -98,7 +98,9 @@ class ProcessorClient:
             pp_version=star.pp_version if star else "",
         )
 
-    async def _request_with_retry(self, method: str, endpoint: str, **kwargs: Any) -> Any:
+    async def _request_with_retry(
+        self, method: str, endpoint: str, **kwargs: Any
+    ) -> Any:
         for attempt in range(_MAX_RETRIES + 1):
             try:
                 session = self._get_session()
@@ -108,7 +110,11 @@ class ProcessorClient:
                         retry_after = int(response.headers.get("Retry-After", 5))
                         log.warning(
                             "Processor rate limit exceeded [%s %s], waiting %ds (attempt %d/%d)",
-                            method, endpoint, retry_after, attempt + 1, _MAX_RETRIES + 1,
+                            method,
+                            endpoint,
+                            retry_after,
+                            attempt + 1,
+                            _MAX_RETRIES + 1,
                         )
                         if attempt < _MAX_RETRIES:
                             await asyncio.sleep(retry_after)
@@ -116,14 +122,18 @@ class ProcessorClient:
                         else:
                             log.error(
                                 "Processor rate limit exceeded after %d attempts [%s %s]",
-                                _MAX_RETRIES + 1, method, endpoint,
+                                _MAX_RETRIES + 1,
+                                method,
+                                endpoint,
                             )
                             return None
-                    
+
                     if response.status != 200:
                         log.warning(
                             "Processor API non-200 status [%s %s]: %s",
-                            method, endpoint, response.status,
+                            method,
+                            endpoint,
+                            response.status,
                         )
                         return None
                     return await response.json()
@@ -131,26 +141,37 @@ class ProcessorClient:
                 if attempt < _MAX_RETRIES:
                     log.warning(
                         "Processor request failed (%s), attempt %d/%d: %s",
-                        endpoint, attempt + 1, _MAX_RETRIES, exc,
+                        endpoint,
+                        attempt + 1,
+                        _MAX_RETRIES,
+                        exc,
                     )
                     await self._reset_session()
                     await asyncio.sleep(0.1 * (attempt + 1))
                 else:
                     log.error(
                         "Processor request failed after %d attempts (%s): %s",
-                        _MAX_RETRIES + 1, endpoint, exc,
+                        _MAX_RETRIES + 1,
+                        endpoint,
+                        exc,
                     )
                     return None
 
     async def id_get_beatmap(self, beatmap_id: int) -> BeatmapModel | None:
-        data = await self._request_with_retry("GET", f"/api/beatmap/get_beatmap/{beatmap_id}")
+        data = await self._request_with_retry(
+            "GET", f"/api/beatmap/get_beatmap/{beatmap_id}"
+        )
         return self._make_model(data) if data else None
 
     async def md5_get_beatmap(self, md5: str) -> BeatmapModel | None:
-        data = await self._request_with_retry("GET", f"/api/beatmap/get_beatmap/md5/{md5}")
+        data = await self._request_with_retry(
+            "GET", f"/api/beatmap/get_beatmap/md5/{md5}"
+        )
         return self._make_model(data) if data else None
 
-    async def calculate_score(self, model: ScoreModel) -> ProcessorPerformanceAttributesModel | None:
+    async def calculate_score(
+        self, model: ScoreModel
+    ) -> ProcessorPerformanceAttributesModel | None:
         calc_req_model = ProcessorCalculateRequestModel(
             md5=model.md5,
             acc=model.accuracy,
@@ -164,7 +185,9 @@ class ProcessorClient:
             slidertickhits=None if model.slidertickhits < 0 else model.slidertickhits,
             sliderendhits=None if model.sliderendhits < 0 else model.sliderendhits,
             sliderheadhits=None if model.sliderheadhits < 0 else model.sliderheadhits,
-            sliderrepeathits=None if model.sliderrepeathits < 0 else model.sliderrepeathits,
+            sliderrepeathits=None
+            if model.sliderrepeathits < 0
+            else model.sliderrepeathits,
             mods=model.mods.as_calculable_mods,
         )
 
@@ -178,8 +201,10 @@ class ProcessorClient:
 
         response_model = ProcessorScoreModel.model_validate(data)
         return response_model.pp_attributes
-    
-    async def calculate_score_full(self, model: ScoreModel) -> ProcessorScoreModel | None:
+
+    async def calculate_score_full(
+        self, model: ScoreModel
+    ) -> ProcessorScoreModel | None:
         calc_req_model = ProcessorCalculateRequestModel(
             md5=model.md5,
             acc=model.accuracy,
@@ -193,7 +218,9 @@ class ProcessorClient:
             slidertickhits=None if model.slidertickhits < 0 else model.slidertickhits,
             sliderendhits=None if model.sliderendhits < 0 else model.sliderendhits,
             sliderheadhits=None if model.sliderheadhits < 0 else model.sliderheadhits,
-            sliderrepeathits=None if model.sliderrepeathits < 0 else model.sliderrepeathits,
+            sliderrepeathits=None
+            if model.sliderrepeathits < 0
+            else model.sliderrepeathits,
             mods=model.mods.as_calculable_mods,
         )
 
@@ -207,7 +234,6 @@ class ProcessorClient:
 
         response_model = ProcessorScoreModel.model_validate(data)
         return response_model
-    
 
     async def get_pp_version(self) -> Any | None:
         return await self._request_with_retry("GET", "/metadata/pp_version")

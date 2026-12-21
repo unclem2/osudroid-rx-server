@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class StatsModel(BaseModel):
-    id : int = 0
+    id: int = 0
     playcount: int = 0
     ranked_score: int = 0
     total_score: int = 0

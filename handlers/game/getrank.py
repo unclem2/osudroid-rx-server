@@ -1,4 +1,3 @@
-
 import pathlib
 
 from fastapi import APIRouter, Depends, Request
@@ -15,9 +14,12 @@ router = APIRouter()
 php_file = True
 
 
-
 @router.post("")
-async def leaderboard(request: Request, score_service: ScoreService = Depends(get_score_service), config: Config = Depends(get_config)):
+async def leaderboard(
+    request: Request,
+    score_service: ScoreService = Depends(get_score_service),
+    config: Config = Depends(get_config),
+):
     form = await request.form()
     res = []
 
@@ -26,7 +28,6 @@ async def leaderboard(request: Request, score_service: ScoreService = Depends(ge
 
     scores = await score_service.beatmap_scores(form["hash"], order_by=form["type"])
     for score in scores or []:
-
         if pathlib.Path(f"{config.avatars_folder}{score.player.id}.png").is_file():
             avatar = f"{config.host}/user/avatar/{score.player.id}.png"
         else:

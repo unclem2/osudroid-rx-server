@@ -10,7 +10,9 @@ php_file = True
 
 
 @router.post("")
-async def view_score(request: Request, score_service: ScoreService = Depends(get_score_service)):
+async def view_score(
+    request: Request, score_service: ScoreService = Depends(get_score_service)
+):
     form = await request.form()
 
     try:

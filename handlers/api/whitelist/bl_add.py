@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, Query
 
 import utils
@@ -34,7 +33,9 @@ async def whitelist_add(
     elif bid is not None:
         beatmap = await beatmap_service.from_id(bid)
     if beatmap is None:
-        return ApiResponse.not_found("Beatmap not found or missing required attributes.")
+        return ApiResponse.not_found(
+            "Beatmap not found or missing required attributes."
+        )
 
     await utils.send_webhook(
         title=f"☆ {round(beatmap.star, 2)} {beatmap.artist} - {beatmap.title} ({beatmap.creator}) [{beatmap.version}]",

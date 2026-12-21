@@ -13,10 +13,16 @@ templates = Jinja2Templates(directory="templates")
 
 
 @router.api_route("", methods=["GET", "POST"])
-async def login(request: Request, config=Depends(get_config), player_service: PlayerService = Depends(get_player_service)):
+async def login(
+    request: Request,
+    config=Depends(get_config),
+    player_service: PlayerService = Depends(get_player_service),
+):
     login_state = request.cookies.get("login_state")
     if login_state is not None:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Already logged in"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Already logged in"}
+        )
 
     if request.method == "POST":
         form = await request.form()
@@ -24,16 +30,28 @@ async def login(request: Request, config=Depends(get_config), player_service: Pl
         password = form.get("password")
 
         if not username or not password:
-            return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid username or password"})
+            return templates.TemplateResponse(
+                request, "error.html", {"error_message": "Invalid username or password"}
+            )
 
         player = await player_service.from_username(username)
         if not player:
-            return templates.TemplateResponse(request, "error.html", {"error_message": "Player not found"})
-        is_valid_password = await player_service.check_password(player.id, password, None)
+            return templates.TemplateResponse(
+                request, "error.html", {"error_message": "Player not found"}
+            )
+        is_valid_password = await player_service.check_password(
+            player.id, password, None
+        )
         if not is_valid_password:
-            return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid username or password"})
+            return templates.TemplateResponse(
+                request, "error.html", {"error_message": "Invalid username or password"}
+            )
 
-        response = templates.TemplateResponse(request, "success.html", {"success_message": success_str("Login successful")})
+        response = templates.TemplateResponse(
+            request,
+            "success.html",
+            {"success_message": success_str("Login successful")},
+        )
         response.set_cookie(
             "login_state",
             f"{username}-{player.id}-{utils.make_md5(f'{username}-{player.id}-{config.login_key}')}",

@@ -51,8 +51,12 @@ class BeatmapRepository:
         model = self._serizalize(beatmap) if beatmap else None
         if model:
             payload = model.model_dump_json()
-            await self.redis.set(f"main:beatmap:id:{beatmap_id}", ex=3600, value=payload)
-            await self.redis.set(f"main:beatmap:md5:{model.md5}", ex=3600, value=payload)
+            await self.redis.set(
+                f"main:beatmap:id:{beatmap_id}", ex=3600, value=payload
+            )
+            await self.redis.set(
+                f"main:beatmap:md5:{model.md5}", ex=3600, value=payload
+            )
         return model
 
     async def change_ranked_status(
@@ -71,7 +75,11 @@ class BeatmapRepository:
 
     async def get_wip_maps(self) -> list[BeatmapModel]:
         result = await self.session.execute(
-            select(BeatmapSchema).where(BeatmapSchema.status.in_([RankedStatus.Pending, RankedStatus.Qualified, RankedStatus.WIP]))
+            select(BeatmapSchema).where(
+                BeatmapSchema.status.in_(
+                    [RankedStatus.Pending, RankedStatus.Qualified, RankedStatus.WIP]
+                )
+            )
         )
         beatmaps = result.scalars().all()
         return [self._serizalize(beatmap) for beatmap in beatmaps]
@@ -137,7 +145,10 @@ class BeatmapRepository:
         await self.session.execute(stmt)
         await self.session.commit()
 
-        stale_keys = [f"main:beatmap:id:{beatmap.id}", f"main:beatmap:md5:{beatmap.md5}"]
+        stale_keys = [
+            f"main:beatmap:id:{beatmap.id}",
+            f"main:beatmap:md5:{beatmap.md5}",
+        ]
         if previous_md5 and previous_md5 != beatmap.md5:
             stale_keys.append(f"main:beatmap:md5:{previous_md5}")
         await self.redis.delete(*stale_keys)

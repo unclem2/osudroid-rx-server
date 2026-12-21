@@ -9,21 +9,31 @@ from objects.repositories.player_storage import PlayerStorage
 from objects.repositories.score import ScoreRepository
 
 
-async def get_beatmap_repository(session=Depends(get_db_session), redis=Depends(get_redis)) -> BeatmapRepository:
+async def get_beatmap_repository(
+    session=Depends(get_db_session), redis=Depends(get_redis)
+) -> BeatmapRepository:
     return BeatmapRepository(session=session, redis=redis)
 
 
-async def get_player_repository(session=Depends(get_db_session), redis=Depends(get_redis)) -> PlayerRepository:
+async def get_player_repository(
+    session=Depends(get_db_session), redis=Depends(get_redis)
+) -> PlayerRepository:
     return PlayerRepository(session=session, redis=redis)
 
 
-async def get_leaderboard_repository(session=Depends(get_db_session), redis=Depends(get_redis)) -> LeaderboardRepository:
+async def get_leaderboard_repository(
+    session=Depends(get_db_session), redis=Depends(get_redis)
+) -> LeaderboardRepository:
     return LeaderboardRepository(session=session, redis=redis)
 
 
-async def get_player_storage(session=Depends(get_db_session), redis=Depends(get_redis)) -> PlayerStorage:
+async def get_player_storage(
+    session=Depends(get_db_session), redis=Depends(get_redis)
+) -> PlayerStorage:
     return PlayerStorage(session=session, redis=redis)
 
 
-async def get_score_repository(session=Depends(get_db_session), redis=Depends(get_redis)) -> ScoreRepository:
+async def get_score_repository(
+    session=Depends(get_db_session), redis=Depends(get_redis)
+) -> ScoreRepository:
     return ScoreRepository(session=session, redis=redis)

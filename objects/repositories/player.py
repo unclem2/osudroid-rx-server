@@ -28,13 +28,17 @@ class PlayerRepository:
         return model
 
     async def from_username(self, username: str) -> PlayerModel | None:
-        player_query = await self.session.execute(select(PlayerSchema).where(PlayerSchema.username == username))
+        player_query = await self.session.execute(
+            select(PlayerSchema).where(PlayerSchema.username == username)
+        )
         player = player_query.scalar_one_or_none()
         model = self._serizalize(player) if player else None
 
         return model
 
-    async def new(self, username: str, password_hash: str, device_id: str, email_hash: str) -> PlayerModel:
+    async def new(
+        self, username: str, password_hash: str, device_id: str, email_hash: str
+    ) -> PlayerModel:
         stmt = (
             insert(PlayerSchema)
             .values(
@@ -91,7 +95,9 @@ class PlayerRepository:
         player = await self.session.get(PlayerSchema, player_id)
         return player.status if player else None
 
-    async def change_username(self, player_id: int, new_username: str) -> PlayerModel | None:
+    async def change_username(
+        self, player_id: int, new_username: str
+    ) -> PlayerModel | None:
         player = await self.session.get(PlayerSchema, player_id)
         if player:
             player.username = new_username
@@ -150,8 +156,15 @@ class PlayerRepository:
     async def get_device_id(self, player_id: int):
         player = await self.session.get(PlayerSchema, player_id)
         return player.device_id if player else None
-    
-    async def id_list_from_query(self, query: str, order_by: str, country: str | None, limit: int = 100, offset: int = 0) -> list[int] | None:
+
+    async def id_list_from_query(
+        self,
+        query: str,
+        order_by: str,
+        country: str | None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[int] | None:
         stmt = select(PlayerSchema.id).where(PlayerSchema.username.ilike(f"%{query}%"))
         if country:
             stmt = stmt.where(PlayerSchema.country == country)

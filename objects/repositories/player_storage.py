@@ -13,7 +13,18 @@ class PlayerStorage:
         self.redis = redis
 
     async def set_player(self, player: PlayerModel) -> None:
-        await self.redis.set(f"main:player:{player.id}:data", player.model_dump_json(exclude={"pp_rank", "pp_country_rank", "score_rank", "score_country_rank", "playing"}))
+        await self.redis.set(
+            f"main:player:{player.id}:data",
+            player.model_dump_json(
+                exclude={
+                    "pp_rank",
+                    "pp_country_rank",
+                    "score_rank",
+                    "score_country_rank",
+                    "playing",
+                }
+            ),
+        )
 
     async def get_player(self, player_id: int) -> PlayerModel | None:
         player = await self.redis.get(f"main:player:{player_id}:data")
@@ -45,7 +56,9 @@ class PlayerStorage:
         return uuid or None
 
     async def set_last_online(self, player_id: int, timestamp: float) -> None:
-        await self.redis.setex(f"main:player:{player_id}:last_online", 600, str(timestamp))
+        await self.redis.setex(
+            f"main:player:{player_id}:last_online", 600, str(timestamp)
+        )
 
     async def get_last_online(self, player_id: int) -> float | None:
         last_online = await self.redis.get(f"main:player:{player_id}:last_online")
@@ -56,15 +69,23 @@ class PlayerStorage:
         return PlayerState(int(state)) if state else PlayerState.OFFLINE
 
     async def set_player_state(self, player_id: int, player_state: PlayerState) -> None:
-        await self.redis.set(f"main:player:{player_id}:player_state", player_state.value)
+        await self.redis.set(
+            f"main:player:{player_id}:player_state", player_state.value
+        )
 
     async def get_online_player_count(self) -> int:
         count = 0
         cursor = None
         while cursor != 0:
             cursor, keys = await self.redis.scan(
-                cursor=cursor or 0, match="main:player:*:player_state", count=100,
+                cursor=cursor or 0,
+                match="main:player:*:player_state",
+                count=100,
             )
             state_values = await self.redis.mget(keys)
-            count += sum(1 for value in state_values if value is not None and int(value) != PlayerState.OFFLINE)
+            count += sum(
+                1
+                for value in state_values
+                if value is not None and int(value) != PlayerState.OFFLINE
+            )
         return count

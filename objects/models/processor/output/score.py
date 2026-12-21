@@ -7,7 +7,9 @@ from .performance_attrs import ProcessorPerformanceAttributesModel
 class ProcessorScoreModel(BaseModel):
     bmap: ProcessorBeatmapModel = ProcessorBeatmapModel()
     md5: str = ""
-    pp_attributes: ProcessorPerformanceAttributesModel = ProcessorPerformanceAttributesModel()
+    pp_attributes: ProcessorPerformanceAttributesModel = (
+        ProcessorPerformanceAttributesModel()
+    )
     score: int = 0
     max_combo: int = 0
     mods: str = ""

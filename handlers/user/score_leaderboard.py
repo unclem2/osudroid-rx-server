@@ -13,10 +13,14 @@ templates = Jinja2Templates(directory="templates")
 @router.get("")
 async def score_leaderboard(
     request: Request,
-    modlist: ModList=Depends(get_modlist),
+    modlist: ModList = Depends(get_modlist),
     score_service: ScoreService = Depends(get_score_service),
 ):
-    selected_mods = [mod.acronym.upper() for mod in modlist.mods] if modlist and modlist.mods else []
+    selected_mods = (
+        [mod.acronym.upper() for mod in modlist.mods]
+        if modlist and modlist.mods
+        else []
+    )
 
     top_scores = await score_service.global_top_scores(
         100,

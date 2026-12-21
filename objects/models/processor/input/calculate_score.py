@@ -17,4 +17,3 @@ class ProcessorCalculateRequestModel(BaseModel):
     sliderheadhits: int | None = None
     sliderrepeathits: int | None = None
     mods: list[dict] = []
-

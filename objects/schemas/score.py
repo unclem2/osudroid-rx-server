@@ -32,7 +32,9 @@ class ScoreSchema(Base):
     mods: Mapped[str] = mapped_column()
     pp: Mapped[float] = mapped_column()
     status: Mapped[ScoreStatus] = mapped_column(
-        SmallInteger, nullable=False, index=True,
+        SmallInteger,
+        nullable=False,
+        index=True,
     )  # статус скора
     fc: Mapped[bool] = mapped_column()
     date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -41,6 +43,4 @@ class ScoreSchema(Base):
     beatmap = relationship("BeatmapSchema", lazy="joined")
     player = relationship("PlayerSchema", lazy="joined")
 
-    __table_args__ = (
-        Index("ix_scores_pp_version_status", "pp_version", "status"),
-    )
+    __table_args__ = (Index("ix_scores_pp_version_status", "pp_version", "status"),)

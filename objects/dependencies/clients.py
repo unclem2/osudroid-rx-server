@@ -12,7 +12,9 @@ def get_redis(request: Request) -> asyncio.Redis:
     return request.app.state.redis
 
 
-async def get_processor(config=Depends(get_config)) -> AsyncGenerator[ProcessorClient, None]:
+async def get_processor(
+    config=Depends(get_config),
+) -> AsyncGenerator[ProcessorClient, None]:
     client = ProcessorClient(config=config)
     try:
         yield client
