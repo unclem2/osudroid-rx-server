@@ -66,7 +66,7 @@ class ScoreModel(BaseModel):
     def droid_string(self) -> str:
         """Returns the score in the format used by StatisticV2"""
         return (
-            f"{json.dumps(self.mods.as_droid_mods)} {self.score} {self.max_combo} {self.grade} "
+            f"{json.dumps(self.mods.as_droid_mods, separators=(",", ":"))} {self.score} {self.max_combo} {self.grade} "
             f"{self.hgeki} {self.h300} {self.hkatsu} {self.h100} "
             f"{self.h50} {self.hmiss} 1 {int(self.date.timestamp()) * 1000} "
             f"{self.sliderheadhits} {self.slidertickhits} {self.sliderrepeathits} {self.sliderendhits} "
