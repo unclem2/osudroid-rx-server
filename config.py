@@ -13,13 +13,11 @@ class Config:
     port = int(os.getenv("SERVER_PORT", 8080))
     ip = os.getenv("SERVER_IP")
     domain = os.getenv("SERVER_DOMAIN")
-    host = "192.168.100.202"  # Internal use only
+    host = ""  # Internal use only
 
     # Client configuration
     online_version = 10
     client_link = "https://github.com/unclem2/odrx-client/releases/download/1.16.3/osu.droid-1.16.3.250829.-debug-2025-08-29.apk"
-    client_version = "1.16.3(250829)"
-    client_version_code = 1756470004
     client_changelog = "spectator support"
     banner_url = "https://discord.gg/Ub4nXasaHd"
 

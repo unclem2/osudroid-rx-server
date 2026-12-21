@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from config import Config
 from objects.dependencies.config import get_config
+import json
 
 router = APIRouter()
 
@@ -22,9 +23,15 @@ class UpdateResponse(BaseModel):
 
 @router.get("")
 async def send_update(config: Config = Depends(get_config)):
+    metadata = json.load(open("static/output_metadata.json"))
+
+    version_code = metadata.get("elements", {}).get("versionCode", 0)
+    version_name = metadata.get("elements", {}).get("versionName", "")
+    link = config.host + "/static/" + metadata.get("elements", {}).get("link", "")
+
     data = {
-        "version_code": config.client_version_code,
-        "link": config.client_link,
+        "version_code": version_code,
+        "link": link,
         "changelog": config.client_changelog,
     }
     return data

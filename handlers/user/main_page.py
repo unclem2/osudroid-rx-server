@@ -1,3 +1,6 @@
+import json
+import pathlib
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.templating import Jinja2Templates
 
@@ -22,8 +25,11 @@ async def index(
 ):
     title = config.server_name
     changelog = config.client_changelog
-    version = config.client_version
-    download_link = config.client_link
+
+    metadata = json.load(pathlib.Path("static/output_metadata.json").open())
+
+    version = metadata.get("elements", {}).get("versionName", "")
+    download_link = config.host + "/static/" + metadata.get("elements", {}).get("link", "")
 
     return templates.TemplateResponse(
         request,
