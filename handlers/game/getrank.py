@@ -8,10 +8,12 @@ from handlers.response import Failed, Success
 from objects.dependencies.config import get_config
 from objects.dependencies.services import get_score_service
 from objects.services.score import ScoreService
+import json
 
 router = APIRouter()
 
 php_file = True
+
 
 
 @router.post("")
@@ -33,7 +35,7 @@ async def leaderboard(request: Request, score_service: ScoreService = Depends(ge
         formatted = (
             f"{score.id} {score.player.username} {score.score} "
             f"{round(score.pp)} {score.max_combo} {score.grade} "
-            f"{score.mods.as_json_string} {round(float(score.accuracy / 100), 4)} {avatar}"
+            f"{json.dumps(score.mods.as_droid_mods)} {round(float(score.accuracy / 100), 4)} {avatar}"
         )
 
         res += [formatted]
