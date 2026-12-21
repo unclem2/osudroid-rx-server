@@ -16,7 +16,7 @@ class Config:
     host = ""  # Internal use only
 
     # Client configuration
-    online_version = 10
+    online_version = 12
     client_link = "https://github.com/unclem2/odrx-client/releases/download/1.16.3/osu.droid-1.16.3.250829.-debug-2025-08-29.apk"
     client_changelog = "spectator support"
     banner_url = "https://discord.gg/Ub4nXasaHd"
@@ -32,7 +32,7 @@ class Config:
 
     processor_url = os.getenv("PROCESSOR_URL", "http://localhost:8002")
 
-    __storage_folder = "/srv/odrx_storage/dev/"
+    __storage_folder = "/srv/odrx_storage/"
     maps_folder = __storage_folder + "beatmaps/"
     replays_folder = __storage_folder + "replays/"
     banners_folder = __storage_folder + "banners/"
