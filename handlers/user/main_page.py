@@ -28,8 +28,8 @@ async def index(
 
     metadata = json.load(pathlib.Path("static/output-metadata.json").open())
 
-    version = metadata.get("elements", {}).get("versionName", "")
-    download_link = config.host + "/static/" + metadata.get("elements", {}).get("link", "")
+    version = metadata.get("elements", {})[0].get("versionName", "")
+    download_link = config.host + "/static/" + metadata.get("elements", {})[0].get("link", "")
 
     return templates.TemplateResponse(
         request,

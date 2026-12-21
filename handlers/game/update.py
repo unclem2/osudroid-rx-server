@@ -25,9 +25,9 @@ class UpdateResponse(BaseModel):
 async def send_update(config: Config = Depends(get_config)):
     metadata = json.load(open("static/output-metadata.json"))
 
-    version_code = metadata.get("elements", {}).get("versionCode", 0)
-    version_name = metadata.get("elements", {}).get("versionName", "")
-    link = config.host + "/static/" + metadata.get("elements", {}).get("link", "")
+    version_code = metadata.get("elements", {})[0].get("versionCode", 0)
+    version_name = metadata.get("elements", {})[0].get("versionName", "")
+    link = config.host + "/static/" + metadata.get("elements", {})[0].get("link", "")
 
     data = {
         "version_code": version_code,
