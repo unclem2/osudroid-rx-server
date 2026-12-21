@@ -23,7 +23,7 @@ class UpdateResponse(BaseModel):
 
 @router.get("")
 async def send_update(config: Config = Depends(get_config)):
-    metadata = json.load(open("static/output_metadata.json"))
+    metadata = json.load(open("static/output-metadata.json"))
 
     version_code = metadata.get("elements", {}).get("versionCode", 0)
     version_name = metadata.get("elements", {}).get("versionName", "")

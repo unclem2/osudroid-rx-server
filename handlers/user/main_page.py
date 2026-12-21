@@ -26,7 +26,7 @@ async def index(
     title = config.server_name
     changelog = config.client_changelog
 
-    metadata = json.load(pathlib.Path("static/output_metadata.json").open())
+    metadata = json.load(pathlib.Path("static/output-metadata.json").open())
 
     version = metadata.get("elements", {}).get("versionName", "")
     download_link = config.host + "/static/" + metadata.get("elements", {}).get("link", "")
