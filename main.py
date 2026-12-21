@@ -44,7 +44,7 @@ async def lifespan(app_instance):
 
 templates = Jinja2Templates(directory="templates")
 
-app = FastAPI(lifespan=lifespan, redirect_slashes=False)
+app = FastAPI(lifespan=lifespan, redirect_slashes=True)
 r = redis.asyncio.Redis(host="localhost", port=6379, decode_responses=True)
 osu_api_client = OssapiAsync(config.osu_client_id, config.osu_client_secret)
 
