@@ -37,7 +37,9 @@ def load_routers():  # noqa: RUF067
                             route.include_in_schema = False
 
                 logging.info(
-                    "✔ Loaded: %s → Route: %s", prefix, prefix,
+                    "✔ Loaded: %s → Route: %s",
+                    prefix,
+                    prefix,
                 )
                 modules.append((router, prefix))
             except Exception as e:

@@ -9,6 +9,7 @@ class OnlineStateModel(BaseModel):
     playing: str | None = None
     last_online: float | None = None
 
+
 class PlayerModel(BaseModel):
     id: int = Field(default=0)
     username: str = ""
@@ -23,10 +24,16 @@ class PlayerModel(BaseModel):
 
     def db_dump(self) -> dict:
         stats_dump = self.stats.db_dump()
-        player_dump = self.model_dump(exclude={"pp_rank", "pp_country_rank", "score_rank", "score_country_rank", "online_state"})
+        player_dump = self.model_dump(
+            exclude={
+                "pp_rank",
+                "pp_country_rank",
+                "score_rank",
+                "score_country_rank",
+                "online_state",
+            }
+        )
         player_dump["stats"] = stats_dump
         return player_dump
 
-
     model_config = ConfigDict(from_attributes=True)
-

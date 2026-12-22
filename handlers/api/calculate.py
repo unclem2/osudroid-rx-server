@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
@@ -26,6 +25,7 @@ class CalculateRequestModel(BaseModel):
     sliderheadhits: int | None = None
     sliderrepeathits: int | None = None
     mods: list[dict] = []
+
 
 @router.post("/", response_model=None)
 async def calculate(

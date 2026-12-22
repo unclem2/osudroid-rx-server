@@ -7,9 +7,10 @@ router = APIRouter()
 templates = Jinja2Templates(directory="templates")
 
 
-
 @router.get("")
 async def logout(request: Request):
-    response = templates.TemplateResponse(request, "success.html", {"success_message": success_str("Logout successful")})
+    response = templates.TemplateResponse(
+        request, "success.html", {"success_message": success_str("Logout successful")}
+    )
     response.delete_cookie("login_state")
     return response

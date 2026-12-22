@@ -20,8 +20,12 @@ class ProcessorBeatmapModel(BaseModel):
     total_length: int = 0
     max_combo: int = 0
     bpm: float = 0.0
-    attributes: ProcessorBeatmapAttributesModel | None = ProcessorBeatmapAttributesModel()
-    star: ProcessorBeatmapDifficultyAttributesModel | None = ProcessorBeatmapDifficultyAttributesModel()
+    attributes: ProcessorBeatmapAttributesModel | None = (
+        ProcessorBeatmapAttributesModel()
+    )
+    star: ProcessorBeatmapDifficultyAttributesModel | None = (
+        ProcessorBeatmapDifficultyAttributesModel()
+    )
     status: RankedStatus | None = RankedStatus.Pending
 
     model_config = ConfigDict(from_attributes=True)

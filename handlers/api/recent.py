@@ -14,9 +14,7 @@ async def recent(
     score_service: ScoreService = Depends(get_score_service),
 ):
     if offset < 0:
-        return ApiResponse.bad_request(
-            "Offset must be greater than or equal to 0."
-        )
+        return ApiResponse.bad_request("Offset must be greater than or equal to 0.")
 
     score = await score_service.recent_score(id, offset)
     if not score:

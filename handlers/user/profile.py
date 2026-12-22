@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, Request
 from fastapi.templating import Jinja2Templates
 
@@ -26,14 +25,20 @@ async def profile(
         elif "login_state" in request.cookies:
             player_id = int(request.cookies["login_state"].split("-")[1])
     except (ValueError, TypeError, IndexError):
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid player ID"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Invalid player ID"}
+        )
 
     if player_id is None:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "No player ID provided"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "No player ID provided"}
+        )
 
     player = await player_service.from_uid(player_id)
     if not player:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Player not found"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Player not found"}
+        )
 
     current_beatmap = None
     if player.online_state.playing:

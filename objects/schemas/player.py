@@ -1,4 +1,3 @@
-
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from objects.schemas.base import Base
@@ -15,4 +14,6 @@ class PlayerSchema(Base):
     email_hash: Mapped[str] = mapped_column()
     status: Mapped[int] = mapped_column()
     country: Mapped[str] = mapped_column(index=True)
-    stats = relationship("StatsSchema", back_populates="player", uselist=False, lazy="joined")
+    stats = relationship(
+        "StatsSchema", back_populates="player", uselist=False, lazy="joined"
+    )

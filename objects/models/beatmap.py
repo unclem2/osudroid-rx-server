@@ -42,10 +42,10 @@ class BeatmapModel(BaseModel):
     def gives_reward(self) -> bool:
         """True if the beatmap is ranked, approved, loved, or whitelisted"""
         return self.status in {
-            1,   # Ranked
-            2,   # Approved
-            4,   # Loved
-            5,    # Whitelisted
+            1,  # Ranked
+            2,  # Approved
+            4,  # Loved
+            5,  # Whitelisted
         }
 
     @property

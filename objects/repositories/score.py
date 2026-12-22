@@ -42,29 +42,38 @@ class ScoreRepository:
             order_by = "score"
         stmt = (
             select(ScoreSchema)
-            .where(ScoreSchema.md5 == beatmap_md5, ScoreSchema.status == ScoreStatus.BEST)
+            .where(
+                ScoreSchema.md5 == beatmap_md5, ScoreSchema.status == ScoreStatus.BEST
+            )
             .order_by(getattr(ScoreSchema, order_by).desc())
         )
         if mods is not None:
             mods_jsonb = cast(ScoreSchema.mods, JSONB)
             stmt = stmt.where(func.jsonb_array_length(mods_jsonb) == len(mods.mods))
             if mods.mods:
-                stmt = stmt.where(mods_jsonb.contains(cast(mods.as_calculable_mods, JSONB)))
+                stmt = stmt.where(
+                    mods_jsonb.contains(cast(mods.as_calculable_mods, JSONB))
+                )
         stmt = stmt.limit(limit)
 
         result = await self.session.execute(stmt)
         scores = result.scalars().all()
         return [self._serizalize(score) for score in scores]
 
-    async def player_scores(self, player_id: int, status: str, order_by: str = "date", limit: int = 100) -> list[ScoreModel]:
+    async def player_scores(
+        self, player_id: int, status: str, order_by: str = "date", limit: int = 100
+    ) -> list[ScoreModel]:
         if order_by not in ALLOWED_ORDER_BY:
             order_by = "date"
         stmt = (
             select(ScoreSchema)
             .where(
                 ScoreSchema.player_id == player_id,
-                ScoreSchema.status == ScoreStatus.BEST if status == "best" else ScoreSchema.status.in_([ScoreStatus.BEST, ScoreStatus.SUBMITTED]),
-            ).order_by(getattr(ScoreSchema, order_by).desc())
+                ScoreSchema.status == ScoreStatus.BEST
+                if status == "best"
+                else ScoreSchema.status.in_([ScoreStatus.BEST, ScoreStatus.SUBMITTED]),
+            )
+            .order_by(getattr(ScoreSchema, order_by).desc())
         )
         if limit != -1:
             stmt = stmt.limit(limit)
@@ -72,14 +81,18 @@ class ScoreRepository:
         scores = result.scalars().all()
         return [self._serizalize(score) for score in scores]
 
-    async def player_top_scores(self, player_id: int, limit: int = 100) -> list[ScoreModel]:
+    async def player_top_scores(
+        self, player_id: int, limit: int = 100
+    ) -> list[ScoreModel]:
         stmt = (
             select(ScoreSchema)
             .where(
                 ScoreSchema.player_id == player_id,
                 ScoreSchema.status == ScoreStatus.BEST,
                 ScoreSchema.md5.in_(
-                    select(BeatmapSchema.md5).where(BeatmapSchema.status.in_([1, 2, 4, 5])),
+                    select(BeatmapSchema.md5).where(
+                        BeatmapSchema.status.in_([1, 2, 4, 5])
+                    ),
                 ),
             )
             .order_by(ScoreSchema.pp.desc())
@@ -90,25 +103,21 @@ class ScoreRepository:
         scores = result.scalars().all()
         return [self._serizalize(score) for score in scores]
 
-    async def player_first_places(self, player_id: int, order_by: str = "score", limit: int = 100) -> list[ScoreModel]:
+    async def player_first_places(
+        self, player_id: int, order_by: str = "score", limit: int = 100
+    ) -> list[ScoreModel]:
         if order_by not in ALLOWED_ORDER_BY:
             order_by = "score"
-        maps_played_by_user = (
-            select(ScoreSchema.md5)
-            .where(
-                ScoreSchema.player_id == player_id,
-                ScoreSchema.status == ScoreStatus.BEST,
-            )
+        maps_played_by_user = select(ScoreSchema.md5).where(
+            ScoreSchema.player_id == player_id,
+            ScoreSchema.status == ScoreStatus.BEST,
         )
 
-        maps_lbs = (
-            select(ScoreSchema)
-            .where(
-                and_(
-                    ScoreSchema.md5.in_(maps_played_by_user),
-                    ScoreSchema.status == ScoreStatus.BEST,
-                ),
-            )
+        maps_lbs = select(ScoreSchema).where(
+            and_(
+                ScoreSchema.md5.in_(maps_played_by_user),
+                ScoreSchema.status == ScoreStatus.BEST,
+            ),
         )
         maps_first_places = (
             maps_lbs.order_by(
@@ -135,9 +144,12 @@ class ScoreRepository:
 
     async def get_outdated(self, current_version: str) -> list[ScoreModel]:
         stmt = (
-        select(ScoreSchema)
-        .where(ScoreSchema.pp_version != current_version, ScoreSchema.status.not_in([ScoreStatus.FAILED, ScoreStatus.DELISTED]))
-        .options(
+            select(ScoreSchema)
+            .where(
+                ScoreSchema.pp_version != current_version,
+                ScoreSchema.status.not_in([ScoreStatus.FAILED, ScoreStatus.DELISTED]),
+            )
+            .options(
                 noload(ScoreSchema.beatmap),
                 noload(ScoreSchema.player),
             )
@@ -172,13 +184,16 @@ class ScoreRepository:
         return self._serizalize(schema)
 
     async def calc_status(self, score: ScoreModel) -> ScoreStatus:
-        
         resp_status = ScoreStatus.SUBMITTED
-        prev_best_query = select(ScoreSchema).where(
-            ScoreSchema.player_id == score.player_id,
-            ScoreSchema.md5 == score.md5,
-            ScoreSchema.status == ScoreStatus.BEST,
-        ).with_for_update(of=ScoreSchema)
+        prev_best_query = (
+            select(ScoreSchema)
+            .where(
+                ScoreSchema.player_id == score.player_id,
+                ScoreSchema.md5 == score.md5,
+                ScoreSchema.status == ScoreStatus.BEST,
+            )
+            .with_for_update(of=ScoreSchema)
+        )
         response = await self.session.execute(prev_best_query)
         prev_best = response.scalar_one_or_none()
         if prev_best:
@@ -192,7 +207,9 @@ class ScoreRepository:
             resp_status = ScoreStatus.BEST
         return resp_status
 
-    async def player_beatmap_scores(self, player_id: int, beatmap_md5: str, order_by: str = "score") -> list[ScoreModel]:
+    async def player_beatmap_scores(
+        self, player_id: int, beatmap_md5: str, order_by: str = "score"
+    ) -> list[ScoreModel]:
         if order_by not in ALLOWED_ORDER_BY:
             order_by = "score"
         stmt = (
@@ -219,13 +236,17 @@ class ScoreRepository:
         score = result.scalar_one_or_none()
         return self._serizalize(score) if score else None
 
-    async def global_top_scores(self, limit: int = 10, mods: ModList | None = None) -> list[ScoreModel]:
+    async def global_top_scores(
+        self, limit: int = 10, mods: ModList | None = None
+    ) -> list[ScoreModel]:
         stmt = (
             select(ScoreSchema)
             .where(
                 ScoreSchema.status == ScoreStatus.BEST,
                 ScoreSchema.md5.in_(
-                    select(BeatmapSchema.md5).where(BeatmapSchema.status.in_([1, 2, 4, 5])),
+                    select(BeatmapSchema.md5).where(
+                        BeatmapSchema.status.in_([1, 2, 4, 5])
+                    ),
                 ),
             )
             .order_by(ScoreSchema.pp.desc())
@@ -237,7 +258,9 @@ class ScoreRepository:
                 func.jsonb_array_length(mods_jsonb) == len(mods.mods),
             )
             if mods.mods:
-                stmt = stmt.where(mods_jsonb.contains(cast(mods.as_calculable_mods, JSONB)))
+                stmt = stmt.where(
+                    mods_jsonb.contains(cast(mods.as_calculable_mods, JSONB))
+                )
 
         stmt = stmt.limit(limit)
         result = await self.session.execute(stmt)
@@ -247,13 +270,10 @@ class ScoreRepository:
     async def score_global_placement(self, score: ScoreModel) -> int:
         if score.status != ScoreStatus.BEST:
             return 0
-        stmt = (
-            select(ScoreSchema)
-            .where(
-                ScoreSchema.md5 == score.md5,
-                ScoreSchema.status == ScoreStatus.BEST,
-                ScoreSchema.pp > score.pp,
-            )
+        stmt = select(ScoreSchema).where(
+            ScoreSchema.md5 == score.md5,
+            ScoreSchema.status == ScoreStatus.BEST,
+            ScoreSchema.pp > score.pp,
         )
         result = await self.session.execute(stmt)
         scores = result.scalars().all()
@@ -299,8 +319,12 @@ class ScoreRepository:
         return result.scalar_one()
 
     async def total_count(self) -> int:
-        stmt = select(func.count()).select_from(ScoreSchema).where(
-            ScoreSchema.status.not_in([ScoreStatus.FAILED, ScoreStatus.DELISTED])
+        stmt = (
+            select(func.count())
+            .select_from(ScoreSchema)
+            .where(
+                ScoreSchema.status.not_in([ScoreStatus.FAILED, ScoreStatus.DELISTED])
+            )
         )
         result = await self.session.execute(stmt)
         return result.scalar_one()

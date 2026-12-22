@@ -39,8 +39,22 @@ async def leaderboard(
     country = request.query_params.get("country", "").upper()
     search = request.query_params.get("search", "").strip()
     valid_sortby = {
-        "score", "pp", "playcount", "accuracy", "h300", "h100", "h50", "hmiss",
-        "rank_xh", "rank_x", "rank_sh", "rank_s", "rank_a", "rank_b", "rank_c", "rank_d",
+        "score",
+        "pp",
+        "playcount",
+        "accuracy",
+        "h300",
+        "h100",
+        "h50",
+        "hmiss",
+        "rank_xh",
+        "rank_x",
+        "rank_sh",
+        "rank_s",
+        "rank_a",
+        "rank_b",
+        "rank_c",
+        "rank_d",
     }
     if sortby not in valid_sortby:
         sortby = "pp"
@@ -63,29 +77,43 @@ async def leaderboard(
 
     if search:
         search_lower = search.lower()
-        all_players = await player_service.list_from_query(sortby, country_filter, limit, offset, search_lower)
+        all_players = await player_service.list_from_query(
+            sortby, country_filter, limit, offset, search_lower
+        )
         total = len(all_players)
         total_pages = max(1, -(-total // limit))
         current_page = (offset // limit) + 1
         current_page = max(1, min(current_page, total_pages))
         offset = (current_page - 1) * limit
-        players = all_players[offset:offset + limit]
+        players = all_players[offset : offset + limit]
     else:
         total = await player_service.get_leaderboard_count(sortby, country_filter)
         total_pages = max(1, -(-total // limit))
         current_page = (offset // limit) + 1
         current_page = max(1, min(current_page, total_pages))
         offset = (current_page - 1) * limit
-        players = await player_service.get_leaderboard(sortby, country_filter, limit, offset)
+        players = await player_service.get_leaderboard(
+            sortby, country_filter, limit, offset
+        )
 
     stat_values = {}
     stat_ranks = {}
     for player in players:
         if sortby in {"pp", "score"}:
-            stat_values[player.id] = round(player.stats.pp, 2) if sortby == "pp" else player.stats.ranked_score
-            stat_ranks[player.id] = player.pp_rank if sortby == "pp" else player.score_rank
+            stat_values[player.id] = (
+                round(player.stats.pp, 2)
+                if sortby == "pp"
+                else player.stats.ranked_score
+            )
+            stat_ranks[player.id] = (
+                player.pp_rank if sortby == "pp" else player.score_rank
+            )
         elif sortby in {"playcount", "accuracy"}:
-            stat_values[player.id] = round(player.stats.accuracy, 2) if sortby == "accuracy" else player.stats.playcount
+            stat_values[player.id] = (
+                round(player.stats.accuracy, 2)
+                if sortby == "accuracy"
+                else player.stats.playcount
+            )
             stat_ranks[player.id] = getattr(player.stats, f"{sortby}_rank")
         elif sortby == "h300":
             stat_values[player.id] = player.stats.h300 + player.stats.hgeki

@@ -18,7 +18,12 @@ php_file = True
 
 
 @router.post("")
-async def submit_play(request: Request, config: Config = Depends(get_config), player_service: PlayerService = Depends(get_player_service), score_service: ScoreService = Depends(get_score_service)):
+async def submit_play(
+    request: Request,
+    config: Config = Depends(get_config),
+    player_service: PlayerService = Depends(get_player_service),
+    score_service: ScoreService = Depends(get_score_service),
+):
     form = await request.form()
     if "userID" not in form:
         return Failed("Not enough argument.")

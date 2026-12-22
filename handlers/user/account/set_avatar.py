@@ -19,35 +19,50 @@ def allowed_file(filename):
 
 
 @router.post("", name="user_set_avatar")
-async def set_avatar(request: Request, config=Depends(get_config), player_service: PlayerService = Depends(get_player_service)):
+async def set_avatar(
+    request: Request,
+    config=Depends(get_config),
+    player_service: PlayerService = Depends(get_player_service),
+):
     auth_cookie = request.cookies.get("login_state")
     if not auth_cookie:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Not logged in"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Not logged in"}
+        )
 
     try:
         username, player_id, auth_hash = auth_cookie.split("-")
-        if (
-            not utils.check_md5(
-                f"{username}-{player_id}-{config.login_key}", auth_hash,
-            )
+        if not utils.check_md5(
+            f"{username}-{player_id}-{config.login_key}",
+            auth_hash,
         ):
-            return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid login state"})
+            return templates.TemplateResponse(
+                request, "error.html", {"error_message": "Invalid login state"}
+            )
         player_id = int(player_id)
     except ValueError:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid login state"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Invalid login state"}
+        )
 
     form = await request.form()
 
     if "avatar" not in form:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "No avatar file provided"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "No avatar file provided"}
+        )
 
     file = form.get("avatar")
     if file.filename == "":
-        return templates.TemplateResponse(request, "error.html", {"error_message": "No selected file"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "No selected file"}
+        )
 
     player = await player_service.from_username(username)
     if not player or player.id != player_id:
-        return templates.TemplateResponse(request, "error.html", {"error_message": "Player not found"})
+        return templates.TemplateResponse(
+            request, "error.html", {"error_message": "Player not found"}
+        )
 
     if file and allowed_file(file.filename):
         filename = f"{player.id}.png"
@@ -55,5 +70,9 @@ async def set_avatar(request: Request, config=Depends(get_config), player_servic
         contents = await file.read()
         pathlib.Path(file_path).write_bytes(contents)
 
-        return templates.TemplateResponse(request, "success.html", {"success_message": "Avatar uploaded successfully"})
-    return templates.TemplateResponse(request, "error.html", {"error_message": "Invalid file format"})
+        return templates.TemplateResponse(
+            request, "success.html", {"success_message": "Avatar uploaded successfully"}
+        )
+    return templates.TemplateResponse(
+        request, "error.html", {"error_message": "Invalid file format"}
+    )

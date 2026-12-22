@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.templating import Jinja2Templates
 
-from objects.dependencies.services import get_beatmap_service, get_player_service, get_score_service
+from objects.dependencies.services import (
+    get_beatmap_service,
+    get_player_service,
+    get_score_service,
+)
 from objects.services.beatmap import BeatmapService
 from objects.services.player import PlayerService
 from objects.services.score import ScoreService

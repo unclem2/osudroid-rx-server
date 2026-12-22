@@ -4,12 +4,11 @@ import json
 
 load_dotenv(override=True)
 
+
 class Config:
     # Main server configuration
     server_name = "osudroid!relax"
-    server_description = (
-        "Server that aims to be a relax mod only version of osu!droid, for those people that like to play RX and wish it were ranked."
-    )
+    server_description = "Server that aims to be a relax mod only version of osu!droid, for those people that like to play RX and wish it were ranked."
     port = int(os.getenv("SERVER_PORT", 8080))
     ip = os.getenv("SERVER_IP")
     domain = os.getenv("SERVER_DOMAIN")
@@ -41,7 +40,7 @@ class Config:
     # External service keys and URLs
     osu_key = os.getenv("OSU_KEY", "")
     osu_client_id = os.getenv("OSU_CLIENT_ID", "")
-    osu_client_secret= os.getenv("OSU_CLIENT_SECRET", "")
+    osu_client_secret = os.getenv("OSU_CLIENT_SECRET", "")
     db_url = os.getenv("DATABASE_URL", "")
     submit_hook = os.getenv("SUBMIT_DISCORD", "")
     wl_hook = os.getenv("WL_DISCORD", "")
@@ -50,6 +49,7 @@ class Config:
 
     ssl_certfile = os.getenv("SSL_CERTFILE", "")
     ssl_keyfile = os.getenv("SSL_KEYFILE", "")
+
 
 # not finished
 

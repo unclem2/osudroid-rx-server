@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, Query
 
 import utils
@@ -34,11 +33,20 @@ async def whitelist_add(
     elif bid is not None:
         beatmap = await beatmap_service.from_id(bid)
     if beatmap is None:
-        return ApiResponse.not_found("Beatmap not found or missing required attributes.")
+        return ApiResponse.not_found(
+            "Beatmap not found or missing required attributes."
+        )
 
     status = await beatmap_service.get_bancho_ranked_status(beatmap)
-    if status in (RankedStatus.Blacklisted, RankedStatus.WIP, RankedStatus.Pending, RankedStatus.Qualified):
-        return ApiResponse.bad_request("Cannot be ranked, not meeting RankedStatus requirements.")
+    if status in (
+        RankedStatus.Blacklisted,
+        RankedStatus.WIP,
+        RankedStatus.Pending,
+        RankedStatus.Qualified,
+    ):
+        return ApiResponse.bad_request(
+            "Cannot be ranked, not meeting RankedStatus requirements."
+        )
 
     await utils.send_webhook(
         title=f"☆ {round(beatmap.star, 2)} {beatmap.artist} - {beatmap.title} ({beatmap.creator}) [{beatmap.version}]",

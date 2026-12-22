@@ -10,7 +10,9 @@ forced_route = "/api/v2/md5"
 
 
 @router.get("/{md5}")
-async def map_status(md5: str, beatmap_service: BeatmapService = Depends(get_beatmap_service)):
+async def map_status(
+    md5: str, beatmap_service: BeatmapService = Depends(get_beatmap_service)
+):
     bmap = await beatmap_service.from_md5(md5)
     if bmap is None:
         return {"md5": "", "ranked": -1}

@@ -2,7 +2,14 @@ import json
 from datetime import datetime
 
 from osudroid_api_wrapper import ModList
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_serializer, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_serializer,
+    field_validator,
+)
 
 from objects.enums.score_status import ScoreStatus
 from objects.models.beatmap import BeatmapModel
@@ -34,6 +41,7 @@ class ScoreModel(BaseModel):
     @property
     def standard_mods(self) -> str:
         return self.mods.as_standard_mods
+
     pp: float = 0.0
     fc: bool | None = None
     status: ScoreStatus = ScoreStatus.FAILED
@@ -73,4 +81,6 @@ class ScoreModel(BaseModel):
             f"{self.accuracy} {self.fc} {self.player.username}"
         )
 
-    model_config = ConfigDict(from_attributes=True, populate_by_name=True, arbitrary_types_allowed=True)
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, arbitrary_types_allowed=True
+    )

@@ -28,17 +28,18 @@ def is_ranked(score: ScoreModel) -> bool:
     if score.mods.get_mod("WU") or score.mods.get_mod("WD") or score.mods.get_mod("AP"):
         return False
     if (
-        da := score.mods.get_mod("DA")
-    ) and (
-        setting := da.settings.get_setting("cs")
-        or da.settings.get_setting("od")
-    ) and setting.value is not None:
+        (da := score.mods.get_mod("DA"))
+        and (setting := da.settings.get_setting("cs") or da.settings.get_setting("od"))
+        and setting.value is not None
+    ):
         return False
     return True
 
 
 class RecalcService:
-    def __init__(self, processor_client: ProcessorClient, config, osu_api_client, redis):
+    def __init__(
+        self, processor_client: ProcessorClient, config, osu_api_client, redis
+    ):
         self.processor_client = processor_client
         self.config = config
         self.osu_api_client = osu_api_client
@@ -46,7 +47,11 @@ class RecalcService:
         self._semaphore = asyncio.Semaphore(_PROCESSOR_CONCURRENCY)
         self._map_semaphore = asyncio.Semaphore(_MAP_CONCURRENCY)
 
-    def _create_services(self, session) -> tuple[ScoreService, BeatmapService, PlayerService, ScoreRepository, BeatmapRepository]:
+    def _create_services(
+        self, session
+    ) -> tuple[
+        ScoreService, BeatmapService, PlayerService, ScoreRepository, BeatmapRepository
+    ]:
         score_repo = ScoreRepository(session, self.redis)
         beatmap_repo = BeatmapRepository(session, self.redis)
         player_repo = PlayerRepository(session, self.redis)
@@ -54,8 +59,12 @@ class RecalcService:
         player_storage = PlayerStorage(session, self.redis)
 
         player_service = PlayerService(player_repo, lb_repo, player_storage, score_repo)
-        beatmap_service = BeatmapService(beatmap_repo, self.config, self.processor_client, self.osu_api_client)
-        score_service = ScoreService(score_repo, player_service, beatmap_service, self.processor_client)
+        beatmap_service = BeatmapService(
+            beatmap_repo, self.config, self.processor_client, self.osu_api_client
+        )
+        score_service = ScoreService(
+            score_repo, player_service, beatmap_service, self.processor_client
+        )
 
         return score_service, beatmap_service, player_service, score_repo, beatmap_repo
 
@@ -79,7 +88,9 @@ class RecalcService:
                 return await self.processor_client.calculate_score(score)
         return None
 
-    async def get_outdated_scores(self, current_version: str) -> dict[str, list[ScoreModel]]:
+    async def get_outdated_scores(
+        self, current_version: str
+    ) -> dict[str, list[ScoreModel]]:
         async with sessionmaker() as session:
             score_service, _, _, _, _ = self._create_services(session)
             return await score_service.get_outdated(current_version)
@@ -111,12 +122,18 @@ class RecalcService:
             await score_service.update(score)
             return score
 
-    async def recalc_beatmap(self, md5: str, scores: list[ScoreModel] | None, current_version: str = "") -> set[int]:
+    async def recalc_beatmap(
+        self, md5: str, scores: list[ScoreModel] | None, current_version: str = ""
+    ) -> set[int]:
         """Recalculate all scores for a beatmap. Returns affected player IDs."""
         async with sessionmaker() as session:
-            score_service, beatmap_service, _, score_repo, _ = self._create_services(session)
+            score_service, beatmap_service, _, score_repo, _ = self._create_services(
+                session
+            )
 
-            all_scores = await score_service.scores_by_md5(md5) if scores is None else scores
+            all_scores = (
+                await score_service.scores_by_md5(md5) if scores is None else scores
+            )
             if not all_scores:
                 return set()
 
@@ -181,7 +198,9 @@ class RecalcService:
                     score_updates[score.id]["status"] = new_status
 
             for score in all_scores:
-                current_new_status = score_updates.get(score.id, {}).get("status", old_status[score.id])
+                current_new_status = score_updates.get(score.id, {}).get(
+                    "status", old_status[score.id]
+                )
                 if old_status[score.id] != current_new_status:
                     affected.add(score.player_id)
 
@@ -258,7 +277,9 @@ class RecalcService:
 
         total_maps = len(by_md5)
         total_scores = sum(len(v) for v in by_md5.values())
-        logger.info("Found %d scores across %d outdated maps.", total_scores, total_maps)
+        logger.info(
+            "Found %d scores across %d outdated maps.", total_scores, total_maps
+        )
 
         affected_players: set[int] = set()
         completed = 0
@@ -267,7 +288,9 @@ class RecalcService:
             nonlocal completed
             async with self._map_semaphore:
                 try:
-                    players = await self.recalc_beatmap(md5, map_scores, current_version)
+                    players = await self.recalc_beatmap(
+                        md5, map_scores, current_version
+                    )
                     affected_players.update(players)
                 except Exception:
                     logger.exception("Failed to recalc map %s", md5)
@@ -279,7 +302,9 @@ class RecalcService:
             *starmap(_process_map, by_md5.items()),
         )
 
-        logger.info("Affected %d players across %d maps.", len(affected_players), total_maps)
+        logger.info(
+            "Affected %d players across %d maps.", len(affected_players), total_maps
+        )
         return affected_players
 
     async def _update_all_stats(self, player_ids: set[int]) -> None:

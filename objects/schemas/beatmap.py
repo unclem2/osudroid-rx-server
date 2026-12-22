@@ -19,7 +19,8 @@ class BeatmapSchema(Base):
     version: Mapped[str] = mapped_column(nullable=False)
     creator: Mapped[str] = mapped_column(nullable=False)
     last_update: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False,
+        DateTime(timezone=True),
+        nullable=False,
     )
     total_length: Mapped[int] = mapped_column()
     max_combo: Mapped[int] = mapped_column()
@@ -36,5 +37,3 @@ class BeatmapSchema(Base):
     hp: Mapped[float] = mapped_column()
     star: Mapped[float] = mapped_column()
     pp_version: Mapped[str] = mapped_column(index=True)
-
-    
